@@ -1,0 +1,57 @@
+{{define "admin_removals.html"}}{{template "head" .}}
+<main class="adm">
+{{template "admin_nav" .Data}}
+<h1 class="adm-title">คำขอลบรูป <span class="en">Removal requests</span></h1>
+<h2 class="adm-h2">รอตรวจ <span class="en">Pending</span> <span class="num mute">({{len .Data.V.Pending}})</span></h2>
+{{range .Data.V.Pending}}
+<form method="post" action="/admin/removals/decide" class="card panel req appear">
+  <input type="hidden" name="id" value="{{.ID}}">
+  <div class="req-head">
+    <b>#{{.ID}}</b> <time class="num mute">{{.Created}}</time>
+  </div>
+  <dl class="req-info">
+    <dt>เหตุผล <span class="en">Reason</span></dt><dd class="wrap">{{if .Reason}}{{.Reason}}{{else}}<span class="mute">–</span>{{end}}</dd>
+    <dt>ติดต่อ <span class="en">Contact</span></dt><dd class="wrap">{{if .Contact}}{{.Contact}}{{else}}<span class="mute">–</span>{{end}}</dd>
+  </dl>
+  <ul class="req-photos">
+    {{range .Photos}}
+    <li class="req-ph">
+      <label>
+        <input type="checkbox" name="photo" value="{{.ID}}" checked>
+        {{if .Status}}<img src="/admin/p/{{.ID}}/400.jpg" alt="" loading="lazy">{{else}}<span class="gone">ลบแล้ว<br>deleted</span>{{end}}
+        <span class="badge s-{{.Status}}">{{if .Status}}{{.Status}}{{else}}deleted{{end}}</span>
+      </label>
+    </li>
+    {{end}}
+  </ul>
+  {{if .BadPhotos}}<p class="mute small">{{.BadPhotos}} รหัสรูปไม่ถูกต้อง (invalid photo IDs ignored)</p>{{end}}
+  <div class="row-actions">
+    <button class="btn btn-main" name="action" value="approve" type="submit">อนุมัติรูปที่เลือก <span class="en">Approve ticked</span></button>
+    <button class="btn" name="action" value="reject" type="submit">ปฏิเสธ <span class="en">Reject</span></button>
+  </div>
+</form>
+{{else}}
+<p class="mute">ไม่มีคำขอรอตรวจ <span class="en">No pending requests</span></p>
+{{end}}
+
+<h2 class="adm-h2">ปิดแล้ว <span class="en">Closed</span></h2>
+<section class="card panel">
+  <table class="tbl">
+    <thead><tr><th>#</th><th>สถานะ</th><th>เหตุผล <span class="en">Reason</span></th><th>รูป</th><th>ส่งเมื่อ / ตัดสิน <span class="en">Created / decided</span></th></tr></thead>
+    <tbody>
+    {{range .Data.V.Closed}}
+      <tr>
+        <td class="num" data-label="#">{{.ID}}</td>
+        <td><span class="badge s-{{.Status}}">{{.Status}}</span></td>
+        <td class="wrap" data-label="เหตุผล (reason)">{{.Reason}}</td>
+        <td><span class="mini-thumbs">{{range .Photos}}{{if .Status}}<img src="/admin/p/{{.ID}}/400.jpg" alt="" loading="lazy" title="{{.Status}}">{{end}}{{end}}</span></td>
+        <td class="num small" data-label="ส่งเมื่อ / ตัดสิน">{{.Created}}<br>{{.Decided}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="5" class="mute">ยังไม่มี <span class="en">None yet</span></td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+</main>
+{{template "foot" .}}{{end}}
