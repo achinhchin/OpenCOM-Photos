@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS photos (
 	floor       INTEGER NOT NULL DEFAULT 0,    -- 0 = unknown
 	author_id   INTEGER REFERENCES authors(id) ON DELETE SET NULL,
 	status      TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published','hidden','removed')),
-	faces_done  INTEGER NOT NULL DEFAULT 0,    -- 0 = queued for the face worker, 1 = done, -1 = failed
+	faces_done  INTEGER NOT NULL DEFAULT 0,    -- 0 = queued, 1 = done, -1 = failed, 2 = indexing off (admin deleted all face data)
 	uploaded_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS photos_taken  ON photos(status, taken_at);

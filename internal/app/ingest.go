@@ -146,7 +146,9 @@ func (s *Server) Ingest(ctx context.Context, r io.Reader, origName string) (id s
 
 	_, err = s.DB.ExecContext(ctx, `INSERT INTO photos
 		(id, file, orig_name, sha256, taken_at, exif_time, width, height, bytes, exif_artist, camera, event, floor, status, faces_done, uploaded_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', 0, 'published', 0, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', 0, 'published',
+			-- face data deleted by the admin (faces_done = 2): keep new photos unindexed too
+			(SELECT CASE WHEN EXISTS (SELECT 1 FROM photos WHERE faces_done = 2) THEN 2 ELSE 0 END), ?)`,
 		id, "photos/"+id+".jpg", exif.Clean(origName), hash, takenAt, exifTime, w, h, len(data),
 		info.Artist, camera, time.Now().Unix())
 	if err != nil {

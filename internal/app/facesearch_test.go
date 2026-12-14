@@ -368,7 +368,7 @@ func TestFindPage(t *testing.T) {
 	w := httptest.NewRecorder()
 	e.h.ServeHTTP(w, httptest.NewRequest("GET", "/find", nil))
 	body := w.Body.String()
-	for _, want := range []string{"/static/css/find.css", "/static/js/find.js", `aria-current="page">ค้นหาด้วยใบหน้า`, "your selfie is not stored", `capture="user"`} {
+	for _, want := range []string{"/static/css/find.css", "/static/js/find.js", `href="/find" aria-current="page"`, "your selfie is not stored", `capture="user"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page lacks %q", want)
 		}

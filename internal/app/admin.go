@@ -317,7 +317,7 @@ func back(w http.ResponseWriter, r *http.Request, path, code string) {
 	http.Redirect(w, r, path+"?m="+code, http.StatusSeeOther)
 }
 
-func writeJSON(w http.ResponseWriter, code int, v any) {
+func adminWriteJSON(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
 	if err := json.NewEncoder(w).Encode(v); err != nil {
@@ -326,7 +326,7 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 }
 
 func jsonError(w http.ResponseWriter, code int, errCode, msg string) {
-	writeJSON(w, code, map[string]string{"error": errCode, "message": msg})
+	adminWriteJSON(w, code, map[string]string{"error": errCode, "message": msg})
 }
 
 func placeholders(n int) string {
@@ -436,7 +436,7 @@ func (s *Server) adminHealth(w http.ResponseWriter, r *http.Request) {
 		Fail(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"worker": state, "queue": queue})
+	adminWriteJSON(w, http.StatusOK, map[string]any{"worker": state, "queue": queue})
 }
 
 // adminFacesDeleteAll deletes every embedding and turns indexing off

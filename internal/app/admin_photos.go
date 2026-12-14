@@ -64,7 +64,7 @@ func (s *Server) adminUpload(w http.ResponseWriter, r *http.Request) {
 		s.uploadError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, uploadResult{ID: id, Dup: dup})
+	adminWriteJSON(w, http.StatusOK, uploadResult{ID: id, Dup: dup})
 }
 
 func (s *Server) uploadError(w http.ResponseWriter, err error) {
@@ -174,8 +174,8 @@ const (
 	photosPageMax     = 300
 )
 
-// parseClock reads "HH:MM" on the event day, or unix seconds.
-func parseClock(v string) (int64, bool) {
+// adminParseClock reads "HH:MM" on the event day, or unix seconds.
+func adminParseClock(v string) (int64, bool) {
 	if strings.Contains(v, ":") {
 		t, err := time.ParseInLocation("15:04", v, events.Bangkok)
 		if err != nil {
@@ -255,7 +255,7 @@ func (s *Server) adminPhotosAPI(w http.ResponseWriter, r *http.Request) {
 		where, args = append(where, "p.camera = ?"), append(args, v)
 	}
 	if v := q.Get("from"); v != "" {
-		t, ok := parseClock(v)
+		t, ok := adminParseClock(v)
 		if !ok {
 			bad()
 			return
@@ -263,7 +263,7 @@ func (s *Server) adminPhotosAPI(w http.ResponseWriter, r *http.Request) {
 		where, args = append(where, "p.taken_at >= ?"), append(args, t)
 	}
 	if v := q.Get("to"); v != "" {
-		t, ok := parseClock(v)
+		t, ok := adminParseClock(v)
 		if !ok {
 			bad()
 			return
@@ -337,7 +337,7 @@ func (s *Server) adminPhotosAPI(w http.ResponseWriter, r *http.Request) {
 			next = strconv.FormatInt(last.TakenAt, 10) + "." + last.ID
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"photos": out, "next": next})
+	adminWriteJSON(w, http.StatusOK, map[string]any{"photos": out, "next": next})
 }
 
 // suggest lists the events running at t on floor (0 = any), shortest slot
@@ -388,7 +388,7 @@ func (s *Server) adminBulk(w http.ResponseWriter, r *http.Request) {
 		Fail(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]int64{"changed": n})
+	adminWriteJSON(w, http.StatusOK, map[string]int64{"changed": n})
 }
 
 // bulk applies one action to up to 1000 photos and returns rows changed.
