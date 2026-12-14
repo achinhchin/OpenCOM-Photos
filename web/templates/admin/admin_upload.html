@@ -1,20 +1,19 @@
 {{define "admin_upload.html"}}{{template "head" .}}
 <main class="adm">
 {{template "admin_nav" .Data}}
-<h1 class="adm-title">อัปโหลด <span class="en">Upload</span></h1>
+<h1 class="adm-title">Upload</h1>
 <section class="card panel">
   <label class="drop" id="drop">
     <input type="file" id="files" accept="image/jpeg,.jpg,.jpeg" multiple class="visually-hidden">
-    <span class="drop-big">ลากรูปมาวาง หรือกดเพื่อเลือก</span>
-    <span class="mute">Drop JPEGs here or click to choose · ไม่เกิน {{.Data.V.MaxMB}} MB ต่อไฟล์</span>
+    <span class="drop-big">Drop photos here or click to choose</span>
+    <span class="mute">JPEG only · up to {{.Data.V.MaxMB}} MB per file</span>
   </label>
-  <p class="mute small">อัปโหลดทีละไฟล์ตามลำดับ ถ้ามีหลายร้อยรูป ใช้ <code>go run ./cmd/import &lt;folder&gt;</code> บนเซิร์ฟเวอร์จะเร็วกว่า
-  <span class="en">(one file at a time; for hundreds of photos, <code>go run ./cmd/import &lt;folder&gt;</code> on the server is faster)</span></p>
-  <noscript><p class="flash bad">ต้องเปิด JavaScript เพื่ออัปโหลด (JavaScript is needed to upload)</p></noscript>
+  <p class="mute small">Files upload one at a time. For hundreds of photos, <code>bin/import &lt;folder&gt;</code> on the server is faster.</p>
+  <noscript><p class="flash bad">JavaScript is needed to upload.</p></noscript>
 </section>
 <section class="up-summary" id="up-summary" hidden>
   <span class="num" id="up-count"></span>
-  <a class="btn btn-sm" href="/admin/photos">ไปที่รูปภาพ <span class="en">Go to photos</span></a>
+  <a class="btn btn-sm" href="/admin/photos">Go to photos</a>
 </section>
 <ol class="up-list" id="up-list"></ol>
 </main>

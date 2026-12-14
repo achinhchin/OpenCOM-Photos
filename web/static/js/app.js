@@ -32,42 +32,6 @@ window.OCP = {
 // ---- Part 8: motion (owner's /motion + /ui1 styles) ----
 (() => {
   const root = document.documentElement;
-  const nav = document.getElementById("nav");
-  const pill = document.getElementById("pill");
-
-  // Gliding highlight behind the current nav item (desktop) and the dock pill (phones).
-  function glide() {
-    if (!nav) return;
-    const tabs = [...nav.querySelectorAll("a")];
-    const cur = nav.querySelector("a[aria-current]");
-    nav.style.setProperty("--n", tabs.length);
-    if (!cur) return;
-    nav.style.setProperty("--i", tabs.indexOf(cur));
-    nav.style.setProperty("--x", cur.offsetLeft + "px");
-    nav.style.setProperty("--w", cur.offsetWidth + "px");
-    if (!nav.dataset.set) requestAnimationFrame(() => (nav.dataset.set = "1"));
-  }
-  glide();
-  if (nav) new ResizeObserver(glide).observe(nav);
-  document.fonts && document.fonts.ready.then(glide);
-
-  // Tapping another tab: move the highlight first (pill squashes on phones), and
-  // tell the next page which way to slide (tab order).
-  if (nav) {
-    const tabs = [...nav.querySelectorAll("a")];
-    const from = tabs.findIndex((a) => a.hasAttribute("aria-current"));
-    nav.addEventListener("click", (e) => {
-      const a = e.target.closest("a");
-      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const to = tabs.indexOf(a);
-      if (to === from) return;
-      sessionStorage.setItem("ocp-way", to > from ? "1" : "-1");
-      tabs.forEach((t) => t.removeAttribute("aria-current"));
-      a.setAttribute("aria-current", "page");
-      glide();
-      if (pill && pill.animate) pill.animate([{ scale: "1 1" }, { scale: "1.22 0.8", offset: 0.35 }, { scale: "0.9 1.1", offset: 0.7 }, { scale: "1 1" }], { duration: 360, easing: "ease-in-out" });
-    });
-  }
   // Page change (cross-document view transition): name the header and dock only
   // while it runs (class "vt"), so they stay put; at rest a named element would be
   // a backdrop root and break the header's glass blur.

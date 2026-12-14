@@ -30,17 +30,17 @@ func (s *Server) adminHash() string {
 }
 
 func init() {
-	flashes["pw-wrong"] = "รหัสผ่านปัจจุบันไม่ถูกต้อง (current password is wrong)"
-	flashes["pw-short"] = "รหัสผ่านใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร (new password: at least 8 characters)"
-	flashes["pw-mismatch"] = "รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน (the two new passwords differ)"
-	flashes["pw-limit"] = "ลองผิดหลายครั้งเกินไป รอ 15 นาที (too many tries, wait 15 minutes)"
+	flashes["pw-wrong"] = "Current password is wrong"
+	flashes["pw-short"] = "New password: at least 8 characters"
+	flashes["pw-mismatch"] = "The two new passwords differ"
+	flashes["pw-limit"] = "Too many tries, wait 15 minutes"
 	for _, k := range []string{"pw-wrong", "pw-short", "pw-mismatch", "pw-limit"} {
 		badFlashes[k] = true
 	}
 }
 
 func (s *Server) adminPasswordPage(w http.ResponseWriter, r *http.Request) {
-	s.adminPage(w, r, "admin_password.html", "เปลี่ยนรหัสผ่าน", "password", struct{ Min int }{minPasswordLen})
+	s.adminPage(w, r, "admin_password.html", "Change password", "password", struct{ Min int }{minPasswordLen})
 }
 
 func (s *Server) adminPasswordChange(w http.ResponseWriter, r *http.Request) {

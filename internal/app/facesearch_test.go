@@ -363,22 +363,17 @@ func TestFindDownscale(t *testing.T) {
 	e.checkNothingWritten(t)
 }
 
+// /find is now a filter on the gallery: the old page redirects there.
 func TestFindPage(t *testing.T) {
 	e := newFindEnv(t)
 	w := httptest.NewRecorder()
 	e.h.ServeHTTP(w, httptest.NewRequest("GET", "/find", nil))
-	body := w.Body.String()
-	for _, want := range []string{"/static/css/find.css", "/static/js/find.js", `href="/find" aria-current="page"`, "your selfie is not stored", `capture="user"`} {
-		if !strings.Contains(body, want) {
-			t.Errorf("page lacks %q", want)
-		}
-	}
-	if w.Code != 200 {
-		t.Fatalf("code %d", w.Code)
+	if w.Code != http.StatusFound || w.Header().Get("Location") != "/#face" {
+		t.Fatalf("code %d location %q", w.Code, w.Header().Get("Location"))
 	}
 	for _, f := range []string{"css/find.css", "js/find.js"} {
-		if _, err := fs.Stat(web.Static, f); err != nil {
-			t.Error(err)
+		if _, err := fs.Stat(web.Static, f); err == nil {
+			t.Errorf("%s should be gone", f)
 		}
 	}
 }

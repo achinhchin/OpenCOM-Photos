@@ -201,7 +201,7 @@ func (s *Server) requireAdmin(next http.Handler) http.Handler {
 				http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
 				return
 			}
-			jsonError(w, http.StatusUnauthorized, "login", "กรุณาเข้าสู่ระบบใหม่ (please log in again)")
+			jsonError(w, http.StatusUnauthorized, "login", "Please log in again")
 			return
 		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && !SameOrigin(r) {
@@ -247,7 +247,7 @@ func (s *Server) adminLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	ip := ClientIP(r)
 	if !loginFails.Try(ip) {
-		s.renderLogin(w, http.StatusTooManyRequests, loginView{Error: "ลองผิดหลายครั้งเกินไป รอ 15 นาที (too many tries, wait 15 minutes)"})
+		s.renderLogin(w, http.StatusTooManyRequests, loginView{Error: "Too many tries, wait 15 minutes"})
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, formMaxBytes)
@@ -257,7 +257,7 @@ func (s *Server) adminLogin(w http.ResponseWriter, r *http.Request) {
 	userOK := subtle.ConstantTimeCompare(uh[:], wh[:]) == 1
 	pwOK := bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) == nil
 	if !userOK || !pwOK {
-		s.renderLogin(w, http.StatusUnauthorized, loginView{Error: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (wrong user or password)"})
+		s.renderLogin(w, http.StatusUnauthorized, loginView{Error: "Wrong user or password"})
 		return
 	}
 	loginFails.Reset(ip)
@@ -291,20 +291,20 @@ type adminView struct {
 
 // Flash messages are fixed strings chosen by code, never reflected input.
 var flashes = map[string]string{
-	"faces-deleted": "ลบข้อมูลใบหน้าทั้งหมดแล้ว การจัดทำดัชนีใบหน้าปิดอยู่ (all face data deleted; indexing is off)",
-	"faces-reindex": "เปิดการจัดทำดัชนีใบหน้าอีกครั้งแล้ว (face indexing re-enabled)",
-	"confirm":       "พิมพ์ DELETE ให้ถูกต้องเพื่อยืนยัน (type DELETE to confirm)",
-	"saved":         "บันทึกแล้ว (saved)",
-	"deleted":       "ลบแล้ว (deleted)",
-	"name":          "ชื่อไม่ถูกต้อง: 1–80 ตัวอักษร (invalid name)",
-	"name-taken":    "มีชื่อนี้อยู่แล้ว (name already exists)",
-	"not-found":     "ไม่พบรายการ (not found)",
-	"bad-input":     "ข้อมูลไม่ถูกต้อง (invalid input)",
-	"shift":         "รูปแบบเวลาไม่ถูกต้อง เช่น +00:15:00 หรือ -90s (invalid shift)",
-	"none-ticked":   "ยังไม่ได้เลือกรูป (no photo ticked)",
-	"approved":      "อนุมัติแล้ว รูปถูกนำออก (approved, photos removed)",
-	"rejected":      "ปฏิเสธคำขอแล้ว (request rejected)",
-	"assigned":      "กำหนดช่างภาพแล้ว (author assigned)",
+	"faces-deleted": "All face data deleted; indexing is off",
+	"faces-reindex": "Face indexing re-enabled",
+	"confirm":       "Type DELETE to confirm",
+	"saved":         "Saved",
+	"deleted":       "Deleted",
+	"name":          "Invalid name",
+	"name-taken":    "Name already exists",
+	"not-found":     "Not found",
+	"bad-input":     "Invalid input",
+	"shift":         "Invalid shift",
+	"none-ticked":   "No photo ticked",
+	"approved":      "Approved, photos removed",
+	"rejected":      "Request rejected",
+	"assigned":      "Author assigned",
 }
 
 var badFlashes = map[string]bool{"confirm": true, "name": true, "name-taken": true, "not-found": true, "bad-input": true, "shift": true, "none-ticked": true}

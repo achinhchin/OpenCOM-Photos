@@ -141,6 +141,7 @@ type photoFilter struct {
 	Events   []string
 	Authors  []int64 // 0 = no author
 	IDs      []string
+	Places   []string // tree leaves, ORed: an event ID, or "rest:N" (floor N, none of its events; N=0: no floor)
 	Limit    int
 	Cursor   *cursor
 }
@@ -211,6 +212,21 @@ func parseFilter(q url.Values) (photoFilter, error) {
 			return f, errBadParam
 		}
 		f.Authors = append(f.Authors, n)
+	}
+	pl, err := vals("place", maxMulti)
+	if err != nil {
+		return f, err
+	}
+	for _, v := range pl {
+		if _, ok := events.ByID(v); ok {
+			f.Places = append(f.Places, v)
+			continue
+		}
+		n, err := strconv.Atoi(strings.TrimPrefix(v, "rest:"))
+		if !strings.HasPrefix(v, "rest:") || err != nil || (n != 0 && !events.ValidFloor(n)) || "rest:"+strconv.Itoa(n) != v {
+			return f, errBadParam
+		}
+		f.Places = append(f.Places, v)
 	}
 	ids, err := vals("id", pageMax)
 	if err != nil {
@@ -346,6 +362,30 @@ func (f photoFilter) where(withCursor bool) (string, []any) {
 		}
 		b.WriteString(` AND (` + strings.Join(parts, " OR ") + `)`)
 	}
+	if len(f.Places) > 0 {
+		// Tree selection: leaves are ORed, so "all of Floor 5" + "Stage #1" works.
+		var parts []string
+		for _, v := range f.Places {
+			if !strings.HasPrefix(v, "rest:") {
+				parts = append(parts, `p.event = ?`)
+				args = append(args, v)
+				continue
+			}
+			n, _ := strconv.Atoi(strings.TrimPrefix(v, "rest:"))
+			own := floorEvents(n)
+			if len(own) == 0 {
+				parts = append(parts, `p.floor = ?`)
+				args = append(args, n)
+				continue
+			}
+			parts = append(parts, `(p.floor = ? AND p.event NOT IN (?`+strings.Repeat(",?", len(own)-1)+`))`)
+			args = append(args, n)
+			for _, e := range own {
+				args = append(args, e)
+			}
+		}
+		b.WriteString(` AND (` + strings.Join(parts, " OR ") + `)`)
+	}
 	if len(f.IDs) > 0 {
 		in("p.id", len(f.IDs))
 		for _, v := range f.IDs {
@@ -448,6 +488,24 @@ type authorFacet struct {
 	Count int    `json:"count"`
 }
 
+// floorEvents returns the IDs of the scheduled events on floor n (none for 0).
+func floorEvents(n int) []string {
+	var out []string
+	for _, e := range events.All {
+		if n != 0 && e.Floor == n {
+			out = append(out, e.ID)
+		}
+	}
+	return out
+}
+
+// restFacet counts photos on a floor without one of that floor's events
+// (floor 0: no floor yet), matching the place=rest:N filter.
+type restFacet struct {
+	Floor int `json:"floor"`
+	Count int `json:"count"`
+}
+
 type histBar struct {
 	T     string `json:"t"`
 	Count int    `json:"count"`
@@ -459,6 +517,9 @@ type facets struct {
 	Events  []eventFacet  `json:"events"`
 	Authors []authorFacet `json:"authors"`
 	Hist    []histBar     `json:"hist"`
+	Rest    []restFacet   `json:"rest"`
+	Minutes []int         `json:"minutes"` // photos per minute from 08:00 (zoomable timeline)
+	Start   string        `json:"start"`   // "08:00", first minute of Minutes
 }
 
 // facetCache holds one cached facets value per Server (tests make several).
@@ -540,7 +601,35 @@ func (s *Server) computeFacets(ctx context.Context) (facets, error) {
 		return f, err
 	}
 
+	f.Rest = []restFacet{}
+	for _, fl := range append([]int{0}, events.Floors...) {
+		q, args := photoFilter{Places: []string{"rest:" + strconv.Itoa(fl)}, From: -1, To: -1}.where(false)
+		var n int
+		if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM photos p WHERE `+q, args...).Scan(&n); err != nil {
+			return f, err
+		}
+		f.Rest = append(f.Rest, restFacet{fl, n})
+	}
+
 	start := events.Day.Add(histStart * time.Minute).Unix()
+	f.Start = fmt.Sprintf("%02d:%02d", histStart/60, histStart%60)
+	f.Minutes = make([]int, histEnd-histStart)
+	if err := eachRow(ctx, s.DB, `SELECT (taken_at - ?) / 60, COUNT(*) FROM photos
+		WHERE status = 'published' AND taken_at >= ? AND taken_at < ? GROUP BY 1`,
+		[]any{start, start, events.Day.Add(histEnd * time.Minute).Unix()}, func(r *sql.Rows) error {
+			var i, n int
+			if err := r.Scan(&i, &n); err != nil {
+				return err
+			}
+			if i >= 0 && i < len(f.Minutes) {
+				f.Minutes[i] = n
+			}
+			return nil
+		}); err != nil {
+		return f, err
+	}
+
+	start = events.Day.Add(histStart * time.Minute).Unix()
 	end := events.Day.Add(histEnd * time.Minute).Unix()
 	bins := make([]int, (histEnd-histStart)/histStep)
 	if err := eachRow(ctx, s.DB, `SELECT (taken_at - ?) / ?, COUNT(*) FROM photos

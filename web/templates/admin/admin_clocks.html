@@ -1,32 +1,31 @@
 {{define "admin_clocks.html"}}{{template "head" .}}
 <main class="adm">
 {{template "admin_nav" .Data}}
-<h1 class="adm-title">นาฬิกากล้อง <span class="en">Camera clocks</span></h1>
-<p class="mute">ถ้านาฬิกากล้องตั้งผิด ใส่ค่าที่ต้องบวก/ลบ เช่น <code>+00:15:00</code>, <code>-90s</code>, <code>1h30m</code>. เวลารูปจะคำนวณใหม่จากเวลา EXIF เดิม
-<span class="en">(If a camera clock was wrong, enter the correction; photo times are recomputed from the original EXIF time.)</span></p>
+<h1 class="adm-title">Camera clocks</h1>
+<p class="mute">If a camera clock was wrong, enter the correction, for example <code>+00:15:00</code>, <code>-90s</code> or <code>1h30m</code>. Photo times are recomputed from the original EXIF time.</p>
 <section class="card panel">
   <table class="tbl clocks">
-    <thead><tr><th>กล้อง <span class="en">Camera</span></th><th class="r">รูป</th><th>EXIF แรก–สุดท้าย <span class="en">EXIF first–last</span></th><th>เวลาที่ใช้ <span class="en">Used time</span></th><th>เลื่อนเวลา <span class="en">Shift</span></th></tr></thead>
+    <thead><tr><th>Camera</th><th class="r">Photos</th><th>EXIF first–last</th><th>Used time</th><th>Shift</th></tr></thead>
     <tbody>
     {{range .Data.V}}
       <tr>
-        <td class="wrap">{{if .Camera}}<a href="/admin/photos?camera={{.Camera}}">{{.Camera}}</a>{{else}}<span class="mute">ไม่ทราบกล้อง (unknown)</span>{{end}}</td>
-        <td class="r num" data-label="รูป (photos)">{{.Count}}</td>
-        <td class="num small" data-label="EXIF แรก–สุดท้าย (first–last)">{{.ExifFirstText}}<br>{{.ExifLastText}}</td>
-        <td class="num small" data-label="เวลาที่ใช้ (used time)">{{.TakenFirstText}}<br>{{.TakenLastText}}</td>
+        <td class="wrap">{{if .Camera}}<a href="/admin/photos?camera={{.Camera}}">{{.Camera}}</a>{{else}}<span class="mute">Unknown camera</span>{{end}}</td>
+        <td class="r num" data-label="Photos">{{.Count}}</td>
+        <td class="num small" data-label="First–last">{{.ExifFirstText}}<br>{{.ExifLastText}}</td>
+        <td class="num small" data-label="Used time">{{.TakenFirstText}}<br>{{.TakenLastText}}</td>
         <td>
           {{if .Camera}}
           <form method="post" action="/admin/clocks/shift" class="inline-form tight shift-form" data-first="{{.ExifFirst}}" data-last="{{.ExifLast}}">
             <input type="hidden" name="camera" value="{{.Camera}}">
-            <input name="shift" value="{{.ShiftText}}" required maxlength="20" class="mono shift-in" aria-label="เลื่อนเวลา (shift)" autocomplete="off">
-            <button class="btn btn-sm" type="submit">บันทึก <span class="en">Save</span></button>
+            <input name="shift" value="{{.ShiftText}}" required maxlength="20" class="mono shift-in" aria-label="Shift" autocomplete="off">
+            <button class="btn btn-sm" type="submit">Save</button>
             <output class="preview num small mute"></output>
           </form>
           {{else}}<span class="mute small">–</span>{{end}}
         </td>
       </tr>
     {{else}}
-      <tr><td colspan="5" class="mute">ยังไม่มีรูป <span class="en">No photos yet</span></td></tr>
+      <tr><td colspan="5" class="mute">No photos yet</td></tr>
     {{end}}
     </tbody>
   </table>

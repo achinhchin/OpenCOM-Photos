@@ -2,53 +2,52 @@
 <main class="adm">
 {{template "admin_nav" .Data}}
 {{with .Data.V}}
-<h1 class="adm-title">ภาพรวม <span class="en">Overview</span></h1>
+<h1 class="adm-title">Overview</h1>
 <section class="stats">
-  <a class="stat card appear" href="/admin/photos?status=published"><span class="stat-n num">{{.Published}}</span><span class="stat-l">เผยแพร่ <span class="en">published</span></span></a>
-  <a class="stat card appear" href="/admin/photos?status=hidden"><span class="stat-n num">{{.Hidden}}</span><span class="stat-l">ซ่อน <span class="en">hidden</span></span></a>
-  <a class="stat card appear" href="/admin/photos?status=removed"><span class="stat-n num">{{.Removed}}</span><span class="stat-l">นำออกแล้ว <span class="en">removed</span></span></a>
-  <a class="stat card appear{{if .Pending}} warn{{end}}" href="/admin/removals"><span class="stat-n num">{{.Pending}}</span><span class="stat-l">คำขอลบรอตรวจ <span class="en">pending removals</span></span></a>
-  <a class="stat card appear" href="/admin/photos?untagged=1"><span class="stat-n num">{{.Untagged}}</span><span class="stat-l">ยังไม่ระบุกิจกรรม <span class="en">untagged</span></span></a>
-  <a class="stat card appear" href="/admin/photos?author=none"><span class="stat-n num">{{.NoAuthor}}</span><span class="stat-l">ไม่มีช่างภาพ <span class="en">no author</span></span></a>
+  <a class="stat card appear" href="/admin/photos?status=published"><span class="stat-n num">{{.Published}}</span><span class="stat-l">published</span></a>
+  <a class="stat card appear" href="/admin/photos?status=hidden"><span class="stat-n num">{{.Hidden}}</span><span class="stat-l">hidden</span></a>
+  <a class="stat card appear" href="/admin/photos?status=removed"><span class="stat-n num">{{.Removed}}</span><span class="stat-l">removed</span></a>
+  <a class="stat card appear{{if .Pending}} warn{{end}}" href="/admin/removals"><span class="stat-n num">{{.Pending}}</span><span class="stat-l">pending removals</span></a>
+  <a class="stat card appear" href="/admin/photos?untagged=1"><span class="stat-n num">{{.Untagged}}</span><span class="stat-l">untagged</span></a>
+  <a class="stat card appear" href="/admin/photos?author=none"><span class="stat-n num">{{.NoAuthor}}</span><span class="stat-l">no author</span></a>
 </section>
 
-<h2 class="adm-h2">ใบหน้า <span class="en">Face index</span></h2>
+<h2 class="adm-h2">Face index</h2>
 <section class="stats">
-  <div class="stat card appear"><span class="stat-n num">{{.Faces}}</span><span class="stat-l">ใบหน้าในดัชนี <span class="en">faces indexed</span></span></div>
-  <div class="stat card appear"><span class="stat-n num">{{.Indexed}}</span><span class="stat-l">รูปที่ทำแล้ว <span class="en">photos done</span></span></div>
-  <div class="stat card appear"><span class="stat-n num" id="queue-n">{{.Queue}}</span><span class="stat-l">รอคิว <span class="en">queued</span></span></div>
-  <div class="stat card appear{{if .Failed}} bad{{end}}"><span class="stat-n num">{{.Failed}}</span><span class="stat-l">ล้มเหลว <span class="en">failed</span></span></div>
-  {{if .Disabled}}<div class="stat card appear warn"><span class="stat-n num">{{.Disabled}}</span><span class="stat-l">ปิดการทำดัชนี <span class="en">indexing off</span></span></div>{{end}}
-  <div class="stat card appear"><span class="stat-n"><span class="dot" id="worker-dot" data-state="unknown"></span> <span id="worker-state">กำลังตรวจ…</span></span><span class="stat-l">Face worker</span></div>
+  <div class="stat card appear"><span class="stat-n num">{{.Faces}}</span><span class="stat-l">faces indexed</span></div>
+  <div class="stat card appear"><span class="stat-n num">{{.Indexed}}</span><span class="stat-l">photos done</span></div>
+  <div class="stat card appear"><span class="stat-n num" id="queue-n">{{.Queue}}</span><span class="stat-l">queued</span></div>
+  <div class="stat card appear{{if .Failed}} bad{{end}}"><span class="stat-n num">{{.Failed}}</span><span class="stat-l">failed</span></div>
+  {{if .Disabled}}<div class="stat card appear warn"><span class="stat-n num">{{.Disabled}}</span><span class="stat-l">indexing off</span></div>{{end}}
+  <div class="stat card appear"><span class="stat-n"><span class="dot" id="worker-dot" data-state="unknown"></span> <span id="worker-state">Checking…</span></span><span class="stat-l">Face worker</span></div>
 </section>
 
-<h2 class="adm-h2">ข้อมูลใบหน้า <span class="en">Face data</span></h2>
+<h2 class="adm-h2">Face data</h2>
 <section class="card panel danger-zone">
-  <p>ข้อมูลใบหน้า (biometric) เก็บไว้จนกว่าผู้ดูแลจะลบ การลบจะปิดการค้นหาด้วยใบหน้าและหยุดการทำดัชนี จนกว่าจะเปิดใหม่<br>
-  <span class="mute">Face data is kept until you delete it. Deleting turns face search off and stops indexing until re-enabled. Photos uploaded later are still queued.</span></p>
+  <p>Face data (biometric) is kept until you delete it. Deleting turns face search off and stops indexing until you re-enable it.</p>
   <div class="row-actions">
-    <button class="btn btn-bad" type="button" data-open="dlg-faces">ลบข้อมูลใบหน้าทั้งหมด <span class="en">Delete all face data</span></button>
+    <button class="btn btn-bad" type="button" data-open="dlg-faces">Delete all face data</button>
     {{if .Disabled}}
-    <form method="post" action="/admin/faces/reindex"><button class="btn" type="submit">เปิดใหม่และทำดัชนีทั้งหมด <span class="en">Re-enable &amp; re-index all</span></button></form>
+    <form method="post" action="/admin/faces/reindex"><button class="btn" type="submit">Re-enable &amp; re-index all</button></form>
     {{end}}
   </div>
   <noscript>
     <form method="post" action="/admin/faces/delete-all" class="inline-form">
-      <label class="field">พิมพ์ DELETE เพื่อยืนยัน<input name="confirm" autocomplete="off" required></label>
-      <button class="btn btn-bad" type="submit">ลบ <span class="en">Delete</span></button>
+      <label class="field">Type DELETE to confirm<input name="confirm" autocomplete="off" required></label>
+      <button class="btn btn-bad" type="submit">Delete</button>
     </form>
   </noscript>
 </section>
 
 <dialog id="dlg-faces" class="adm-dialog">
   <form method="post" action="/admin/faces/delete-all" class="dlg-body" data-typed="DELETE">
-    <h2>ลบข้อมูลใบหน้าทั้งหมด?</h2>
-    <p>ลบใบหน้า {{.Faces}} รายการและปิดการทำดัชนี ย้อนกลับไม่ได้ <span class="mute">(Deletes all face data and turns indexing off. Cannot be undone.)</span></p>
-    <label class="field">พิมพ์ <b>DELETE</b> เพื่อยืนยัน <span class="en">Type DELETE</span>
+    <h2>Delete all face data?</h2>
+    <p>Deletes {{.Faces}} faces and turns indexing off. This cannot be undone.</p>
+    <label class="field">Type <b>DELETE</b> to confirm
       <input name="confirm" autocomplete="off" required pattern="DELETE"></label>
     <div class="row-actions end">
-      <button class="btn" type="button" data-close>ยกเลิก <span class="en">Cancel</span></button>
-      <button class="btn btn-bad" type="submit" disabled>ลบทั้งหมด <span class="en">Delete all</span></button>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn btn-bad" type="submit" disabled>Delete all</button>
     </div>
   </form>
 </dialog>

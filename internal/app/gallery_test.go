@@ -326,7 +326,7 @@ func TestGalleryPage(t *testing.T) {
 	for _, want := range []string{
 		`href="/p/` + gid("pa") + `/1600.jpg"`,
 		`src="/p/` + gid("pa") + `/400.jpg" width="30" height="20" loading="lazy" decoding="async"`,
-		`ค้นหารูปของฉัน (Find me)`, `href="/find"`, `id="gallery-data"`, "/static/js/gallery.js", "/static/css/gallery.css",
+		`Find me`, `href="/#face"`, `id="face-file"`, `capture="user"`, "never stored", `id="tree"`, `id="tl-in"`, `id="gallery-data"`, "/static/js/removal.js", "/static/js/gallery.js", "/static/css/gallery.css",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page lacks %q", want)

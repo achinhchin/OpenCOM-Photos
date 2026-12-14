@@ -10,7 +10,7 @@
   const tally = { new: 0, dup: 0, error: 0 };
   let running = false;
 
-  const states = { wait: "รอ (waiting)", up: "กำลังอัปโหลด (uploading)", proc: "กำลังประมวลผล (processing)", new: "ใหม่ (new)", dup: "ซ้ำ มีอยู่แล้ว (duplicate)" };
+  const states = { wait: "Waiting", up: "Uploading", proc: "Processing", new: "New", dup: "Duplicate" };
 
   const setState = (row, state, text) => {
     row.el.dataset.state = state;
@@ -26,7 +26,7 @@
       setState(row, "wait");
       list.append(el);
       if (!/\.jpe?g$/i.test(f.name) && f.type !== "image/jpeg") {
-        setState(row, "error", "ไม่ใช่ไฟล์ JPEG (not a JPEG)");
+        setState(row, "error", "Not a JPEG");
         bar.remove();
         tally.error++;
         continue;
@@ -40,7 +40,7 @@
 
   const render = () => {
     const left = queue.length + (running ? 1 : 0);
-    count.textContent = `ใหม่ ${tally.new} · ซ้ำ ${tally.dup} · ผิดพลาด ${tally.error}` + (left ? ` · เหลือ ${left}` : " · เสร็จแล้ว (done)");
+    count.textContent = `New ${tally.new} · duplicate ${tally.dup} · failed ${tally.error}` + (left ? ` · ${left} left` : " · done");
   };
 
   const send = (row) => new Promise((resolve) => {
@@ -73,8 +73,8 @@
         setState(row, st);
       } else {
         tally.error++;
-        let msg = (body && body.message) || (status === 0 ? "เครือข่ายขัดข้อง (network error)" : `ผิดพลาด (error ${status})`);
-        if (status === 401) msg = "หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่ (session expired)";
+        let msg = (body && body.message) || (status === 0 ? "Network error" : `Error ${status}`);
+        if (status === 401) msg = "Session expired";
         setState(row, "error", msg);
       }
     }

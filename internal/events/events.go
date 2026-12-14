@@ -1,5 +1,5 @@
 // Package events holds the fixed OpenCom CU 2026 schedule (12 Dec 2026,
-// ตึกวิศวฯ 100 ปี). Each event has one floor, so tagging the event sets the floor.
+// Engineering 100th Anniversary Building). Each event has one floor, so tagging the event sets the floor.
 package events
 
 import "time"

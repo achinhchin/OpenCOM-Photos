@@ -42,7 +42,8 @@ func (s *Server) routesFaceSearch(mux *http.ServeMux) {
 }
 
 func (s *Server) handleFindPage(w http.ResponseWriter, r *http.Request) {
-	s.Render(w, "find.html", Page{Title: "ค้นหาด้วยใบหน้า", Nav: "find", CSS: []string{"find.css"}, JS: []string{"removal.js", "find.js"}})
+	// Face search is now a filter on the gallery ("Find me").
+	http.Redirect(w, r, "/#face", http.StatusFound)
 }
 
 // findJSON sends v as JSON with Cache-Control: no-store.

@@ -25,16 +25,16 @@
   let session = 0; // bumped by open(); a late response from an older session is ignored
 
   function build() {
-    const title = el("h2", { id: "rm-title", class: "rm-title", text: "ขอให้นำรูปออก" });
-    const x = el("button", { type: "button", class: "rm-close", "aria-label": "ปิด (close)", onclick: () => leave() }, [
+    const title = el("h2", { id: "rm-title", class: "rm-title", text: "Request photo removal" });
+    const x = el("button", { type: "button", class: "rm-close", "aria-label": "Close", onclick: () => leave() }, [
       el("span", { "aria-hidden": "true", text: "✕" }),
     ]);
     const count = el("p", { class: "rm-count", "aria-live": "polite" });
-    const list = el("ul", { class: "rm-thumbs", "aria-label": "รูปที่เลือก" });
+    const list = el("ul", { class: "rm-thumbs", "aria-label": "Selected photos" });
 
     const reason = el("textarea", {
       id: "rm-reason", name: "reason", rows: "3", maxlength: String(MAX_REASON),
-      placeholder: "เช่น ไม่สะดวกให้เผยแพร่รูปนี้",
+      placeholder: "For example: I don't want this photo published",
     });
     const reasonCount = el("span", { class: "rm-counter num", "aria-hidden": "true", text: `0/${MAX_REASON}` });
     reason.addEventListener("input", () => (reasonCount.textContent = `${[...reason.value].length}/${MAX_REASON}`));
@@ -45,17 +45,17 @@
     const err = el("p", { class: "rm-error", role: "alert", hidden: true });
     const send = el("button", { type: "submit", class: "btn btn-main rm-send" }, [
       el("span", { class: "rm-spin", "aria-hidden": "true" }),
-      el("span", { class: "rm-send-label", text: "ส่งคำขอ" }),
+      el("span", { class: "rm-send-label", text: "Send request" }),
     ]);
     const form = el("form", { class: "rm-form", novalidate: true }, [
       el("div", { class: "rm-field" }, [
-        el("label", { for: "rm-reason" }, [el("span", { text: "เหตุผล " }), el("span", { class: "rm-opt", text: "(ไม่บังคับ)" }), reasonCount]),
+        el("label", { for: "rm-reason" }, [el("span", { text: "Reason " }), el("span", { class: "rm-opt", text: "(optional)" }), reasonCount]),
         reason,
       ]),
       el("div", { class: "rm-field" }, [
-        el("label", { for: "rm-contact", text: "ช่องทางติดต่อ" }),
+        el("label", { for: "rm-contact", text: "Contact" }),
         contact,
-        el("p", { id: "rm-contact-hint", class: "rm-hint", text: "อีเมล / IG / LINE (ไม่บังคับ) — ใช้ติดต่อกลับเท่านั้น และลบเมื่อดำเนินการเสร็จ" }),
+        el("p", { id: "rm-contact-hint", class: "rm-hint", text: "Email, IG or LINE (optional). Used only to reply, and deleted once handled." }),
       ]),
       err,
       el("div", { class: "rm-actions" }, [send]),
@@ -67,13 +67,13 @@
 
     const done = el("div", { class: "rm-done", hidden: true, tabindex: "-1" }, [
       el("span", { class: "rm-done-mark", "aria-hidden": "true", text: "✓" }),
-      el("p", { class: "rm-done-title", text: "ส่งคำขอแล้ว ขอบคุณ" }),
-      el("p", { class: "rm-hint", text: "ผู้ดูแลจะตรวจสอบและนำรูปออกให้เร็วที่สุด" }),
-      el("button", { type: "button", class: "btn", text: "ปิด", onclick: () => leave() }),
+      el("p", { class: "rm-done-title", text: "Request sent. Thank you." }),
+      el("p", { class: "rm-hint", text: "The organisers will review it and remove the photos as soon as possible." }),
+      el("button", { type: "button", class: "btn", text: "Close", onclick: () => leave() }),
     ]);
 
     const body = el("div", { class: "rm-body" }, [
-      el("p", { class: "rm-note", text: "ผู้ดูแลจะตรวจสอบก่อนนำรูปออก (an admin reviews each request)" }),
+      el("p", { class: "rm-note", text: "An admin reviews each request" }),
       count, list, form, done,
     ]);
     // Focus lands on the sheet itself, not the close button (no stray focus ring,
@@ -111,7 +111,7 @@
     const li = el("li", { class: "rm-thumb" }, [
       img,
       el("button", {
-        type: "button", class: "rm-drop", "aria-label": "ไม่รวมรูปนี้ (remove from request)",
+        type: "button", class: "rm-drop", "aria-label": "Remove from request",
         onclick: () => drop(id, li),
       }, [el("span", { "aria-hidden": "true", text: "✕" })]),
     ]);
@@ -135,7 +135,7 @@
   }
 
   function sync() {
-    ui.count.textContent = ids.length ? `${ids.length} รูปที่จะขอให้นำออก` : "ยังไม่ได้เลือกรูป";
+    ui.count.textContent = ids.length ? `${ids.length} photo${ids.length === 1 ? "" : "s"} to remove` : "No photos selected";
     ui.send.disabled = sending || ids.length === 0;
   }
 
@@ -195,9 +195,9 @@
       document.dispatchEvent(new CustomEvent("ocp:removal-sent", { detail: { id: data.id, photos } }));
       return;
     }
-    if (status === 429) setError("ส่งคำขอบ่อยเกินไป ลองใหม่ภายหลัง");
-    else if (data?.error === "bad_photos") setError("บางรูปไม่มีในระบบแล้ว ลองเอารูปนั้นออกแล้วส่งใหม่");
-    else setError("ส่งไม่สำเร็จ ลองใหม่อีกครั้ง");
+    if (status === 429) setError("Too many requests. Please try again later.");
+    else if (data?.error === "bad_photos") setError("Some photos no longer exist. Remove them and send again.");
+    else setError("Couldn't send. Please try again.");
   }
 
   // Blur out (CSS, 140ms ease-in), then close() so Safari shows it too.

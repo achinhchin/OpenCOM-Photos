@@ -145,7 +145,7 @@
     const last = +f.dataset.last;
     const show = () => {
       const s = parseShift(input.value);
-      if (s === null) { out.textContent = "รูปแบบไม่ถูกต้อง (invalid)"; return; }
+      if (s === null) { out.textContent = "Invalid"; return; }
       out.textContent = first ? `→ ${bkk(first + s)} … ${bkk(last + s)}` : "";
     };
     input.addEventListener("input", show);
@@ -160,12 +160,12 @@
   const dot = document.getElementById("worker-dot");
   if (dot) {
     const label = document.getElementById("worker-state");
-    const names = { ok: "พร้อม (ready)", busy: "กำลังทำงาน (busy)", down: "ไม่ทำงาน (down)" };
+    const names = { ok: "Ready", busy: "Busy", down: "Down" };
     OCP.json("/admin/api/health").then((h) => {
       dot.dataset.state = h.worker;
       label.textContent = names[h.worker] || h.worker;
       document.getElementById("queue-n").textContent = h.queue;
-    }).catch(() => { dot.dataset.state = "down"; label.textContent = "ตรวจไม่ได้ (unknown)"; });
+    }).catch(() => { dot.dataset.state = "down"; label.textContent = "Unknown"; });
   }
 })();
 
@@ -177,7 +177,7 @@ document.addEventListener("click", (e) => {
   const show = input.type === "password";
   input.type = show ? "text" : "password";
   b.setAttribute("aria-pressed", String(show));
-  b.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน (hide password)" : "แสดงรหัสผ่าน (show password)");
+  b.setAttribute("aria-label", show ? "Hide password" : "Show password");
   input.focus();
 });
 
@@ -189,6 +189,6 @@ document.addEventListener("click", (e) => {
   const show = input.type === "password";
   input.type = show ? "text" : "password";
   b.setAttribute("aria-pressed", String(show));
-  b.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน (hide password)" : "แสดงรหัสผ่าน (show password)");
+  b.setAttribute("aria-label", show ? "Hide password" : "Show password");
   input.focus();
 });

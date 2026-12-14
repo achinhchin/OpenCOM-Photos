@@ -34,7 +34,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .num, time { font-variant-numeric: tabular-nums; }
 
-.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem max(1rem, env(safe-area-inset-right)); }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0.5rem max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right)) 0.5rem max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left)); }
 /* Glass on ::before (a backdrop-filter on .top itself would trap the fixed phone dock).
    #top gets its view-transition-name only during a page change (app.js), because a
    named element is a backdrop root and its ::before could not blur the page behind. */
@@ -65,30 +65,17 @@ dialog::backdrop { background: rgb(4 8 20 / 0.45); -webkit-backdrop-filter: blur
 [hidden] { display: none !important; }
 
 /* ---- Part 8: ui1 nav (gliding highlight) and phone dock ---- */
-.nav { position: relative; display: flex; gap: 0.25rem; }
-.nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 0.95rem; border-radius: 999px; color: var(--mute); text-decoration: none; font-weight: 600; transition: color 160ms; }
-.nav a:hover { color: var(--ink); }
-.nav a[aria-current="page"] { color: var(--ink); }
-.nav svg { display: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.nav::before { content: ""; position: absolute; left: 0; top: 50%; height: 100%; width: var(--w, 0); translate: var(--x, 0) -50%; border-radius: 999px; background: rgb(50 97 176 / 0.45); box-shadow: inset 0 0 0 1px rgb(165 200 248 / 0.18); }
-.nav[data-set]::before { transition: translate 360ms var(--ease), width 360ms var(--ease); }
-#pill { display: none; }
-@media (max-width: 640px) {
-  body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
-  #nav { position: fixed; inset-inline: 0.75rem; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem); z-index: 30; margin-inline: auto; max-width: 24rem; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 0.375rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.1); box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.6); background: rgb(20 37 99 / 0.74); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); transition: translate 200ms ease-out, opacity 200ms, visibility 200ms; }
-  #nav::before { display: none; }
-  #nav a { min-height: 3rem; flex-direction: column; justify-content: center; gap: 0.1rem; padding: 0 0.25rem; font-size: 0.72rem; border-radius: 999px; }
-  .nav svg { display: block; }
-  #pill { position: absolute; inset-block: 0.375rem; left: 0.375rem; display: block; border-radius: 999px; background: rgb(50 97 176 / 0.5); width: calc((100% - 0.75rem) / var(--n, 2)); translate: calc(var(--i, 0) * 100%) 0; transition: translate 320ms cubic-bezier(0.34, 1.25, 0.5, 1); }
-}
-@media (max-width: 640px) and (pointer: coarse) {
-  body:has(textarea:focus, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="range"], [type="file"]):focus) #nav { translate: 0 150%; opacity: 0; visibility: hidden; }
-}
+/* Header nav: plain links (one public page now; the phone dock is gone). */
+.nav { display: flex; align-items: center; gap: 0.25rem; }
+.nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: background-color 160ms; }
+.nav a:hover { background: rgb(255 255 255 / 0.07); }
+.nav a.nav-find { border: 1px solid rgb(253 143 171 / 0.55); color: var(--pink); }
+.nav a.nav-find:hover { background: rgb(253 143 171 / 0.12); }
+.nav a[aria-current="page"] { background: rgb(50 97 176 / 0.45); }
 
 /* ---- Part 8: page changes (cross-document view transition, ui1 blur) ---- */
 @view-transition { navigation: auto; }
 :root.vt #top { view-transition-name: top; }
-:root.vt #nav { view-transition-name: dock; }
 ::view-transition-group(top), ::view-transition-group(dock) { animation: none; }
 ::view-transition-old(top), ::view-transition-old(dock) { display: none; }
 ::view-transition-new(top), ::view-transition-new(dock) { animation: none; }
@@ -112,4 +99,3 @@ dialog::backdrop { background: rgb(4 8 20 / 0.45); -webkit-backdrop-filter: blur
 .js [data-split].ready { opacity: 1; }
 .w { display: inline-block; will-change: transform, filter, opacity; }
 .spinner { width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
-@media (prefers-reduced-transparency: reduce) { #nav { background: var(--panel) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }

@@ -54,7 +54,7 @@ motion (page entrances, GSAP):
 - Overview first, detail on tap: a photo tile opens a viewer dialog (big image, time, event, floor, author, Download original, "Not you? Request removal").
 - A tap outside any popup closes it. Touch targets ≥ 44px. 280px–2560px with no sideways scroll.
 - Bulk actions (admin, and "request removal" for several photos) appear as a bar above the dock only when something is ticked.
-- Thai first: UI labels in Thai with short English where natural (the event's own posts mix both).
+- English only (owner, 2026-12-14). The Thai font stays loaded because photographer names may be Thai.
 
 ## Pages
 - `/`: hero (wordmark, date "12 ธันวาคม 2026 · อาคารวิศวฯ 100 ปี", photo count) → **Find me** call to action (pink) → filter bar (time range on the day's timeline, floor chips 1/2/4/5, event chips, author chips) → photo grid (justified rows or masonry by aspect ratio, `_400` thumbs, lazy).

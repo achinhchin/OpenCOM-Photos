@@ -43,7 +43,7 @@ func (s *Server) adminUpload(w http.ResponseWriter, r *http.Request) {
 	if mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mt == "multipart/form-data" {
 		mr, err := r.MultipartReader()
 		if err != nil {
-			jsonError(w, http.StatusBadRequest, "bad_request", "คำขอไม่ถูกต้อง (bad request)")
+			jsonError(w, http.StatusBadRequest, "bad_request", "Bad request")
 			return
 		}
 		for {
@@ -71,15 +71,15 @@ func (s *Server) uploadError(w http.ResponseWriter, err error) {
 	var mbe *http.MaxBytesError
 	switch {
 	case errors.Is(err, ErrTooBig) || errors.As(err, &mbe):
-		jsonError(w, http.StatusRequestEntityTooLarge, "too_big", fmt.Sprintf("ไฟล์ใหญ่เกิน %d MB (file too big)", MaxUploadBytes>>20))
+		jsonError(w, http.StatusRequestEntityTooLarge, "too_big", fmt.Sprintf("File is over %d MB", MaxUploadBytes>>20))
 	case errors.Is(err, imgproc.ErrNotJPEG):
-		jsonError(w, http.StatusUnsupportedMediaType, "not_jpeg", "ไม่ใช่ไฟล์ JPEG (not a JPEG)")
+		jsonError(w, http.StatusUnsupportedMediaType, "not_jpeg", "Not a JPEG")
 	case errors.Is(err, imgproc.ErrTooLarge):
-		jsonError(w, http.StatusUnprocessableEntity, "too_large", "ภาพใหญ่เกิน 60 ล้านพิกเซล (over 60 MP)")
+		jsonError(w, http.StatusUnprocessableEntity, "too_large", "Over 60 MP")
 	case errors.Is(err, imgproc.ErrBadImage):
-		jsonError(w, http.StatusUnprocessableEntity, "bad_image", "อ่านไฟล์ภาพไม่ได้ (cannot read image)")
+		jsonError(w, http.StatusUnprocessableEntity, "bad_image", "Cannot read image")
 	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
-		jsonError(w, http.StatusBadRequest, "bad_request", "ไม่พบไฟล์ (no file)")
+		jsonError(w, http.StatusBadRequest, "bad_request", "No file")
 	default:
 		Fail(w, http.StatusInternalServerError, err)
 	}
@@ -205,7 +205,7 @@ func (s *Server) adminPhotosAPI(w http.ResponseWriter, r *http.Request) {
 	where := []string{"1=1"}
 	var args []any
 	bad := func() {
-		jsonError(w, http.StatusBadRequest, "bad_filter", "ตัวกรองไม่ถูกต้อง (invalid filter)")
+		jsonError(w, http.StatusBadRequest, "bad_filter", "Invalid filter")
 	}
 
 	if v := q.Get("status"); v != "" {
@@ -376,12 +376,12 @@ func (s *Server) adminBulk(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		jsonError(w, http.StatusBadRequest, "bad_request", "คำขอไม่ถูกต้อง (bad request)")
+		jsonError(w, http.StatusBadRequest, "bad_request", "Bad request")
 		return
 	}
 	n, err := s.bulk(r.Context(), req)
 	if errors.Is(err, errBulk) {
-		jsonError(w, http.StatusBadRequest, "bad_request", "คำขอไม่ถูกต้อง (bad request)")
+		jsonError(w, http.StatusBadRequest, "bad_request", "Bad request")
 		return
 	}
 	if err != nil {
