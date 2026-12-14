@@ -40,10 +40,10 @@ ui1 (component motion, CSS + small JS):
 - Tabs: highlight glides 360ms; on phones (< 640px) a floating round dock whose pill slides with a small overshoot and squash (`scale 1.22 0.8 → 0.9 1.1 → 1`, 360ms). Dock hides while the keyboard is open.
 
 motion (page entrances, GSAP):
-- Lenis smooth scroll (`duration: 1.1`) wired to ScrollTrigger.
+- No smooth scroll and no per-photo scroll entrance: the owner found both felt laggy (2026-12-14). Lenis was removed; the browser's own scroll is used.
 - Hero heading word by word (`data-split`): from `y: 0.35em`, `blur(14px)`, 1.3s, stagger 0.08, `expo.out`.
 - Section blocks `.reveal`: from `y: 20`, `blur(12px)`, 1.2s, `expo.out`, once at `top 92%`.
-- Photo tiles: `ScrollTrigger.batch` on `.pre`: from `y: 28, scale: 0.96, blur(14px)`, 1.1s, stagger 0.07, `expo.out`. Newly loaded pages of results animate the same way. Cap the work: tiles beyond the first ~60 on screen just fade.
+- Photo tiles appear at once (no scroll entrance).
 - Timeline: hour ruler lines draw (`scaleX 0 → 1`, 1.4s `expo.inOut`), hour labels blur in from the left.
 - Always `clearProps: "filter"` after a blur tween. Animate transform, opacity, filter only.
 - Motion stays on with `prefers-reduced-motion` (owner's choice); keep `prefers-reduced-transparency` support (solid panels instead of glass).

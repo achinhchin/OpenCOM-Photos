@@ -89,31 +89,10 @@
     return out;
   }
 
-  // Motion (docs/DESIGN.md): tiles enter in batches as they scroll in; only
-  // the first ~60 per result set get the blur rise, later ones just fade.
+  // Tiles show at once: the owner found the per-photo scroll entrance (blur
+  // rise / fade as each photo scrolls in) felt like a delay (2026-12-14).
   let triggers = [], animated = 0;
-  function animateIn(tiles) {
-    const g = window.gsap;
-    if (!g || !tiles.length) return;
-    const run = (els) => {
-      const fancy = animated < 60;
-      animated += els.length;
-      if (fancy) {
-        g.fromTo(els, { opacity: 0, y: 28, scale: 0.96, filter: "blur(14px)" },
-          { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 1.1, stagger: Math.min(0.07, 0.6 / els.length), ease: "expo.out", clearProps: "filter,transform" });
-      } else {
-        g.to(els, { opacity: 1, duration: 0.5, ease: "power1.out" });
-      }
-    };
-    const ST = window.ScrollTrigger;
-    if (ST && ST.batch) {
-      g.registerPlugin(ST);
-      g.set(tiles, { opacity: 0 });
-      triggers.push(...ST.batch(tiles, { start: "top 98%", once: true, onEnter: run }));
-    } else {
-      run(tiles);
-    }
-  }
+  function animateIn() {}
 
   function resetMotion() {
     for (const t of triggers) t.kill();

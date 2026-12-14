@@ -34,10 +34,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .num, time { font-variant-numeric: tabular-nums; }
 
-.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem max(1rem, env(safe-area-inset-right));
-  /* Glass on the header itself: #top has a view-transition-name, which makes it a
-     backdrop root, so a blur on a child (::before) could not see the page behind. */
-  background: rgb(13 24 56 / 0.72); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border-bottom: 1px solid rgb(48 74 140 / 0.6); }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem max(1rem, env(safe-area-inset-right)); }
+/* Glass on ::before (a backdrop-filter on .top itself would trap the fixed phone dock).
+   #top gets its view-transition-name only during a page change (app.js), because a
+   named element is a backdrop root and its ::before could not blur the page behind. */
+.top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(13 24 56 / 0.72); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border-bottom: 1px solid rgb(48 74 140 / 0.6); }
 .brand { display: flex; align-items: baseline; gap: 0.4rem; text-decoration: none; color: var(--ink); min-height: 44px; align-items: center; }
 .wordmark { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; background: linear-gradient(90deg, var(--pink), var(--lavender) 55%, var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand-sub { color: var(--mute); font-weight: 600; }
@@ -59,7 +60,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 dialog { color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 0; background: rgb(20 37 99 / 0.78); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); max-width: min(100% - 2rem, 1200px); }
 dialog::backdrop { background: rgb(4 8 20 / 0.45); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
-@media (prefers-reduced-transparency: reduce) { .top, dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); } }
+@media (prefers-reduced-transparency: reduce) { .top::before, dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); } }
 @media (max-width: 640px) { .brand-sub { display: none; } }
 [hidden] { display: none !important; }
 
@@ -86,8 +87,8 @@ dialog::backdrop { background: rgb(4 8 20 / 0.45); -webkit-backdrop-filter: blur
 
 /* ---- Part 8: page changes (cross-document view transition, ui1 blur) ---- */
 @view-transition { navigation: auto; }
-#top { view-transition-name: top; }
-#nav { view-transition-name: dock; }
+:root.vt #top { view-transition-name: top; }
+:root.vt #nav { view-transition-name: dock; }
 ::view-transition-group(top), ::view-transition-group(dock) { animation: none; }
 ::view-transition-old(top), ::view-transition-old(dock) { display: none; }
 ::view-transition-new(top), ::view-transition-new(dock) { animation: none; }

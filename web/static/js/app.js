@@ -68,12 +68,23 @@ window.OCP = {
       if (pill && pill.animate) pill.animate([{ scale: "1 1" }, { scale: "1.22 0.8", offset: 0.35 }, { scale: "0.9 1.1", offset: 0.7 }, { scale: "1 1" }], { duration: 360, easing: "ease-in-out" });
     });
   }
-  // Direction of the page change, used by the view-transition keyframes.
-  window.addEventListener("pagereveal", () => {
+  // Page change (cross-document view transition): name the header and dock only
+  // while it runs (class "vt"), so they stay put; at rest a named element would be
+  // a backdrop root and break the header's glass blur.
+  window.addEventListener("pageswap", (e) => {
+    if (e.viewTransition) root.classList.add("vt");
+  });
+  window.addEventListener("pagereveal", (e) => {
     const way = sessionStorage.getItem("ocp-way");
     if (way) root.dataset.way = way;
     sessionStorage.removeItem("ocp-way");
+    if (e.viewTransition) {
+      root.classList.add("vt");
+      e.viewTransition.finished.finally(() => root.classList.remove("vt"));
+    }
   });
+  // Coming back from the bfcache with the class still set.
+  window.addEventListener("pageshow", () => root.classList.remove("vt"));
 
   // Everything below needs GSAP; without it, just show the content.
   function showAll() {
@@ -84,16 +95,8 @@ window.OCP = {
     if (!g || !ST) return showAll();
     g.registerPlugin(ST);
 
-    if (window.Lenis) {
-      // Anything inside a <dialog> scrolls natively (a stopped Lenis would cancel
-      // wheel events there). Motion stays on with reduced motion (owner's choice).
-      // lerp 0.14 instead of duration 1.1 s: smooth but keeps up with the wheel (owner: too slow).
-      const lenis = new window.Lenis({ lerp: 0.14, respectReducedMotion: false, prevent: (node) => node.nodeName === "DIALOG" });
-      lenis.on("scroll", ST.update);
-      g.ticker.add((t) => lenis.raf(t * 1000));
-      g.ticker.lagSmoothing(0);
-      window.__lenis = lenis;
-    }
+    // No smooth scroll (Lenis removed): the owner found the wheel glide laggy;
+    // the browser's own scroll is used (2026-12-14).
 
     // Word-by-word headings.
     document.querySelectorAll("[data-split]").forEach((el) => {

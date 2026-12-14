@@ -168,3 +168,27 @@
     }).catch(() => { dot.dataset.state = "down"; label.textContent = "ตรวจไม่ได้ (unknown)"; });
   }
 })();
+
+// Show / hide password (login and change-password pages).
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".pw-toggle");
+  if (!b) return;
+  const input = b.parentElement.querySelector("input");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  b.setAttribute("aria-pressed", String(show));
+  b.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน (hide password)" : "แสดงรหัสผ่าน (show password)");
+  input.focus();
+});
+
+// Show / hide password (login and change-password pages).
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".pw-toggle");
+  if (!b) return;
+  const input = b.parentElement.querySelector("input");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  b.setAttribute("aria-pressed", String(show));
+  b.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน (hide password)" : "แสดงรหัสผ่าน (show password)");
+  input.focus();
+});
