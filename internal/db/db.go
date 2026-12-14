@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS photos (
 	file        TEXT NOT NULL,                 -- path under data/, e.g. photos/<id>.jpg
 	orig_name   TEXT NOT NULL DEFAULT '',      -- shown to admin only, never used as a path
 	sha256      TEXT NOT NULL UNIQUE,          -- skip duplicate uploads
-	taken_at    INTEGER,                       -- unix seconds (EXIF DateTimeOriginal, Bangkok), NULL if unknown
+	taken_at    INTEGER,                       -- unix seconds: exif_time + the camera's time_shifts.seconds; NULL if unknown
+	exif_time   INTEGER,                       -- unix seconds as written by the camera (EXIF DateTimeOriginal, Bangkok), never changed
 	width       INTEGER NOT NULL,              -- after EXIF orientation
 	height      INTEGER NOT NULL,
 	bytes       INTEGER NOT NULL,
@@ -66,6 +67,7 @@ CREATE TABLE IF NOT EXISTS time_shifts (
 	camera  TEXT PRIMARY KEY,                  -- EXIF Make + Model (+ serial if present)
 	seconds INTEGER NOT NULL                   -- added to EXIF time to fix a wrong camera clock
 );
+-- Changing a shift: UPDATE photos SET taken_at = exif_time + ? WHERE camera = ? AND exif_time IS NOT NULL
 `
 
 // Open opens (and creates if needed) the database at path with mode 600.
