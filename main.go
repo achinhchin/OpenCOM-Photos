@@ -35,6 +35,7 @@ func main() {
 	}
 	defer d.Close()
 
+	app.SetAssetVersion(web.Static)
 	tmpl, err := template.New("").Funcs(app.TemplateFuncs).ParseFS(web.Templates, "*.html", "*/*.html")
 	if err != nil {
 		log.Fatal(err)

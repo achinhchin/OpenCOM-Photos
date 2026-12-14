@@ -13,8 +13,10 @@ package app
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/base32"
+	"encoding/hex"
 	"html/template"
 	"io/fs"
 	"log"
@@ -192,9 +194,31 @@ func (l *RateLimiter) Allow(key string) bool {
 	return w.n <= l.max
 }
 
+// AssetVersion is a short hash of every static file, appended to asset URLs
+// (?v=) so a new build is never served from an old browser or Cloudflare cache.
+var AssetVersion = "dev"
+
+// SetAssetVersion hashes the static files once at startup.
+func SetAssetVersion(static fs.FS) {
+	h := sha256.New()
+	fs.WalkDir(static, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := fs.ReadFile(static, p)
+		if err != nil {
+			return err
+		}
+		h.Write([]byte(p))
+		h.Write(b)
+		return nil
+	})
+	AssetVersion = hex.EncodeToString(h.Sum(nil))[:10]
+}
+
 // TemplateFuncs are available in every template. Parts may add entries in
 // their own file's init() (e.g. TemplateFuncs["x"] = ...).
-var TemplateFuncs = template.FuncMap{}
+var TemplateFuncs = template.FuncMap{"assetv": func() string { return AssetVersion }}
 
 // Start launches background jobs. Parts add jobs via the startHooks list in
 // their own file's init().

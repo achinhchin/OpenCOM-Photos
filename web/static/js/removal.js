@@ -7,7 +7,7 @@
 // removal.css, which this file links once by itself.
 "use strict";
 (() => {
-  const CSS = "/static/css/removal.css";
+  const CSS = "/static/css/removal.css?v=" + (document.documentElement.dataset.v || "");
   const MAX = 50;
   const MAX_REASON = 500;
   const MAX_CONTACT = 200;
