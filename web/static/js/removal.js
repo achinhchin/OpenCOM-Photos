@@ -22,6 +22,7 @@
   let ids = [];
   let sending = false;
   let leaveTimer = 0;
+  let session = 0; // bumped by open(); a late response from an older session is ignored
 
   function build() {
     const title = el("h2", { id: "rm-title", class: "rm-title", text: "ขอให้นำรูปออก" });
@@ -164,6 +165,7 @@
     ui.send.setAttribute("aria-busy", "true");
     sync();
     const photos = ids.slice();
+    const mine = session;
     let status = 0;
     let data = null;
     try {
@@ -178,6 +180,7 @@
     } catch {
       status = 0;
     }
+    if (mine !== session) return; // the sheet was reopened for other photos
     sending = false;
     ui.send.classList.remove("is-busy");
     ui.send.removeAttribute("aria-busy");
@@ -202,7 +205,10 @@
     const d = ui?.dlg;
     if (!d?.open || d.dataset.leaving) return;
     d.dataset.leaving = "1";
-    leaveTimer = setTimeout(() => d.close(), LEAVE_MS);
+    leaveTimer = setTimeout(() => {
+      d.close();
+      delete d.dataset.leaving;
+    }, LEAVE_MS);
   }
 
   function open(list) {
@@ -216,6 +222,7 @@
     ui ||= build();
     const d = ui.dlg;
     if (d.open && sending) return; // don't swap photos under a request in flight
+    session++;
     if (d.dataset.leaving) { // reopened while closing
       clearTimeout(leaveTimer);
       delete d.dataset.leaving;
