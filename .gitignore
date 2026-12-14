@@ -1,0 +1,18 @@
+# Never commit: photos, DB, secrets, models, local notes
+data/
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+models/
+.venv/
+__pycache__/
+*.pyc
+NOTES.local.md
+/opencom-photos
+/bin/
+# Working docs stay local until the owner decides (2026-12-14)
+CLAUDE.md
+Plan.md
+STRUCT.md
