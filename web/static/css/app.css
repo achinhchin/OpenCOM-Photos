@@ -39,10 +39,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand { display: flex; align-items: baseline; gap: 0.4rem; text-decoration: none; color: var(--ink); min-height: 44px; align-items: center; }
 .wordmark { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; background: linear-gradient(90deg, var(--pink), var(--lavender) 55%, var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand-sub { color: var(--mute); font-weight: 600; }
-.nav { display: flex; gap: 0.25rem; }
-.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; color: var(--mute); text-decoration: none; font-weight: 600; transition: color 200ms, background-color 200ms; }
-.nav a:hover { color: var(--ink); }
-.nav a[aria-current="page"] { color: var(--ink); background: var(--raise); }
 .foot { color: var(--mute); text-align: center; font-size: 0.85rem; padding: 2rem 1rem 3rem; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none; transition: transform 260ms var(--ease), background-color 200ms, border-color 200ms; }
@@ -62,5 +58,55 @@ button, input, select, textarea { font: inherit; color: inherit; }
 dialog { color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 0; background: rgb(20 37 99 / 0.78); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); max-width: min(100% - 2rem, 1200px); }
 dialog::backdrop { background: rgb(4 8 20 / 0.45); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
 @media (prefers-reduced-transparency: reduce) { .top::before, dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); } }
-@media (max-width: 640px) { .brand-sub { display: none; } .nav a { padding: 0 0.6rem; } }
+@media (max-width: 640px) { .brand-sub { display: none; } }
 [hidden] { display: none !important; }
+
+/* ---- Part 8: ui1 nav (gliding highlight) and phone dock ---- */
+.nav { position: relative; display: flex; gap: 0.25rem; }
+.nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 0.95rem; border-radius: 999px; color: var(--mute); text-decoration: none; font-weight: 600; transition: color 160ms; }
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); }
+.nav svg { display: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav::before { content: ""; position: absolute; left: 0; top: 50%; height: 100%; width: var(--w, 0); translate: var(--x, 0) -50%; border-radius: 999px; background: rgb(50 97 176 / 0.45); box-shadow: inset 0 0 0 1px rgb(165 200 248 / 0.18); }
+.nav[data-set]::before { transition: translate 360ms var(--ease), width 360ms var(--ease); }
+#pill { display: none; }
+@media (max-width: 640px) {
+  body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
+  #nav { position: fixed; inset-inline: 0.75rem; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem); z-index: 30; margin-inline: auto; max-width: 24rem; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 0.375rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.1); box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.6); background: rgb(20 37 99 / 0.74); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); transition: translate 200ms ease-out, opacity 200ms, visibility 200ms; }
+  #nav::before { display: none; }
+  #nav a { min-height: 3rem; flex-direction: column; justify-content: center; gap: 0.1rem; padding: 0 0.25rem; font-size: 0.72rem; border-radius: 999px; }
+  .nav svg { display: block; }
+  #pill { position: absolute; inset-block: 0.375rem; left: 0.375rem; display: block; border-radius: 999px; background: rgb(50 97 176 / 0.5); width: calc((100% - 0.75rem) / var(--n, 2)); translate: calc(var(--i, 0) * 100%) 0; transition: translate 320ms cubic-bezier(0.34, 1.25, 0.5, 1); }
+}
+@media (max-width: 640px) and (pointer: coarse) {
+  body:has(textarea:focus, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="range"], [type="file"]):focus) #nav { translate: 0 150%; opacity: 0; visibility: hidden; }
+}
+
+/* ---- Part 8: page changes (cross-document view transition, ui1 blur) ---- */
+@view-transition { navigation: auto; }
+#top { view-transition-name: top; }
+#nav { view-transition-name: dock; }
+::view-transition-group(top), ::view-transition-group(dock) { animation: none; }
+::view-transition-old(top), ::view-transition-old(dock) { display: none; }
+::view-transition-new(top), ::view-transition-new(dock) { animation: none; }
+::view-transition-old(root) { animation: leave 180ms ease-in both; }
+::view-transition-new(root) { animation: arrive 340ms var(--ease) both; }
+:root { --way: 1; }
+:root[data-way="-1"] { --way: -1; }
+@keyframes leave { to { opacity: 0; translate: calc(var(--way) * -32px) 0; filter: blur(7px); } }
+@keyframes arrive { from { opacity: 0; translate: calc(var(--way) * 44px) 0; filter: blur(7px); } }
+
+/* ---- Part 8: ui1 appear + motion (GSAP) hooks ---- */
+.appear, .enter { animation: focus-in 280ms var(--ease) backwards; }
+.appear:nth-child(2) { animation-delay: 30ms; }
+.appear:nth-child(3) { animation-delay: 60ms; }
+.appear:nth-child(4) { animation-delay: 90ms; }
+.appear:nth-child(n+5) { animation-delay: 120ms; }
+@keyframes focus-in { from { opacity: 0; transform: translateY(10px); filter: blur(7px); } }
+@keyframes zoom-in { from { opacity: 0; transform: scale(0.94); filter: blur(12px); } }
+@keyframes spin { to { rotate: 360deg; } }
+.js .reveal, .js [data-split] { opacity: 0; }
+.js [data-split].ready { opacity: 1; }
+.w { display: inline-block; will-change: transform, filter, opacity; }
+.spinner { width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
+@media (prefers-reduced-transparency: reduce) { #nav { background: var(--panel) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }

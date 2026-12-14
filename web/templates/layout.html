@@ -16,10 +16,11 @@
 <body{{if .Nav}} data-nav="{{.Nav}}"{{end}}>
 <header id="top" class="top">
   <a class="brand" href="/"><span class="wordmark">OpenCom CU 2026</span> <span class="brand-sub">Photos</span></a>
-  <nav class="nav" aria-label="หลัก">
-    <a href="/"{{if eq .Nav "photos"}} aria-current="page"{{end}}>ภาพทั้งหมด</a>
-    <a href="/find"{{if eq .Nav "find"}} aria-current="page"{{end}}>ค้นหาด้วยใบหน้า</a>
-    {{if .Admin}}<a href="/admin/"{{if eq .Nav "admin"}} aria-current="page"{{end}}>Admin</a>{{end}}
+  <nav class="nav" id="nav" aria-label="หลัก">
+    <span id="pill" aria-hidden="true"></span>
+    <a href="/"{{if eq .Nav "photos"}} aria-current="page"{{end}}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>ภาพทั้งหมด</span></a>
+    <a href="/find"{{if eq .Nav "find"}} aria-current="page"{{end}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10.5" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg><span>ค้นหาด้วยใบหน้า</span></a>
+    {{if .Admin}}<a href="/admin/"{{if eq .Nav "admin"}} aria-current="page"{{end}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg><span>Admin</span></a>{{end}}
   </nav>
 </header>
 {{end}}
