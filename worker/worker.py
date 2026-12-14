@@ -103,6 +103,46 @@ def load_models(model_dir):
     return fa
 
 
+# ---------------------------------------------------------------- detection
+
+# Second pass size. SCRFD at DET_SIZE (1024) finds small faces in crowd shots
+# but misses faces larger than its biggest anchors (close-ups, selfies), which
+# a 640 pass finds. Both passes run and are merged.
+SMALL_DET = 640
+
+
+def _iou(a, b):
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def detect_faces(bgr):
+    """Detect at DET_SIZE and SMALL_DET, merge, then embed each face once."""
+    from insightface.app.common import Face
+
+    det = app.det_model
+    found = []  # (bbox[0:5], kps)
+    sizes = [DET_SIZE] + ([SMALL_DET] if DET_SIZE > SMALL_DET else [])
+    for size in sizes:
+        bboxes, kpss = det.detect(bgr, input_size=(size, size), max_num=0, metric="default")
+        for i in range(bboxes.shape[0]):
+            b = bboxes[i]
+            if any(_iou(b, o[0]) > 0.4 for o in found):
+                continue
+            found.append((b, None if kpss is None else kpss[i]))
+    out = []
+    for b, kps in found:
+        face = Face(bbox=b[0:4], kps=kps, det_score=b[4])
+        for name, model in app.models.items():
+            if name != "detection":
+                model.get(bgr, face)
+        out.append(face)
+    return out
+
+
 # ---------------------------------------------------------------- embedding
 
 def embed(data, max_side):
@@ -138,7 +178,7 @@ def embed(data, max_side):
     del img
 
     faces = []
-    for f in app.get(bgr):
+    for f in detect_faces(bgr):
         score = float(f.det_score)
         if score < MIN_SCORE:
             continue
