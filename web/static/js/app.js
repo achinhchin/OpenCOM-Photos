@@ -85,14 +85,13 @@ window.OCP = {
     g.registerPlugin(ST);
 
     if (window.Lenis) {
-      const lenis = new window.Lenis({ duration: 1.1 });
+      // Anything inside a <dialog> scrolls natively (a stopped Lenis would cancel
+      // wheel events there). Motion stays on with reduced motion (owner's choice).
+      const lenis = new window.Lenis({ duration: 1.1, respectReducedMotion: false, prevent: (node) => node.nodeName === "DIALOG" });
       lenis.on("scroll", ST.update);
       g.ticker.add((t) => lenis.raf(t * 1000));
       g.ticker.lagSmoothing(0);
       window.__lenis = lenis;
-      // Dialogs and sheets scroll by themselves, not through Lenis.
-      document.addEventListener("toggle", () => (document.querySelector("dialog[open]") ? lenis.stop() : lenis.start()), true);
-      new MutationObserver(() => (document.querySelector("dialog[open]") ? lenis.stop() : lenis.start())).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
     }
 
     // Word-by-word headings.
