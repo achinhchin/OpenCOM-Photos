@@ -42,7 +42,7 @@ func (s *Server) routesFaceSearch(mux *http.ServeMux) {
 }
 
 func (s *Server) handleFindPage(w http.ResponseWriter, r *http.Request) {
-	s.Render(w, "find.html", Page{Title: "ค้นหาด้วยใบหน้า", Nav: "find", CSS: []string{"find.css"}, JS: []string{"find.js"}})
+	s.Render(w, "find.html", Page{Title: "ค้นหาด้วยใบหน้า", Nav: "find", CSS: []string{"find.css"}, JS: []string{"removal.js", "find.js"}})
 }
 
 // findJSON sends v as JSON with Cache-Control: no-store.
