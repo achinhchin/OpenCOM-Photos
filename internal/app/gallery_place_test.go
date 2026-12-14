@@ -3,6 +3,8 @@ package app
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/achinhchin/OpenCOM-Photos/internal/events"
 )
 
 // The filter tree: leaves (events and per-floor remainders) are ORed.
@@ -22,8 +24,9 @@ func TestAPIPhotosPlaces(t *testing.T) {
 		// All of Floor 5 (its events + its remainder) OR Stage #1.
 		"?place=workshop1&place=workshop2&place=workshop3&place=workshop4&place=rest:5&place=stage1": "qb,qd,qc,qe,qf",
 		"?place=rest:5":                    "qe,qf",
-		"?place=rest:0":                    "qh,qg",
-		"?place=registration&place=rest:0": "qa,qh,qg",
+		"?place=rest:0":                    "qg",
+		"?place=registration&place=rest:0": "qa,qg",
+		"?place=other":                     "qf,qh",
 		"?place=workshop1&from=11:00":      "",
 	}
 	for q, want := range cases {
@@ -44,10 +47,25 @@ func TestAPIPhotosPlaces(t *testing.T) {
 	for _, r := range f.Rest {
 		rest[r.Floor] = r.Count
 	}
-	if rest[5] != 2 || rest[0] != 2 || rest[1] != 0 {
+	if rest[5] != 2 || rest[0] != 1 || rest[1] != 0 {
 		t.Errorf("rest counts %v", rest)
 	}
 	if len(f.Minutes) != histEnd-histStart || f.Minutes[90] != 1 || f.Start != "08:00" { // 09:30 = minute 90
 		t.Errorf("minutes len %d [90]=%d start %s", len(f.Minutes), f.Minutes[90], f.Start)
+	}
+}
+
+// The face filter sends every match as id=: the caps must line up.
+func TestFindIDsFitPhotoQuery(t *testing.T) {
+	if findLimit > pageMax {
+		t.Fatalf("findLimit %d > pageMax %d: /api/photos would reject a full face result", findLimit, pageMax)
+	}
+	// Every tree leaf ticked at once must fit maxMulti.
+	n := 1 + 1 // "other" + rest:0
+	for _, fl := range events.Floors {
+		n += len(floorEvents(fl)) + 1
+	}
+	if n > maxMulti {
+		t.Fatalf("%d tree leaves > maxMulti %d", n, maxMulti)
 	}
 }

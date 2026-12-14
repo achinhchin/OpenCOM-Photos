@@ -373,6 +373,10 @@ func (f photoFilter) where(withCursor bool) (string, []any) {
 			}
 			n, _ := strconv.Atoi(strings.TrimPrefix(v, "rest:"))
 			own := floorEvents(n)
+			if n == 0 { // "not tagged yet": no floor and no event
+				parts = append(parts, `(p.floor = 0 AND p.event = '')`)
+				continue
+			}
 			if len(own) == 0 {
 				parts = append(parts, `p.floor = ?`)
 				args = append(args, n)

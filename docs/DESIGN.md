@@ -26,8 +26,8 @@ ui1's roles, filled with the event palette:
 
 - Fonts: headings Baloo 2 700–800 (the rounded event look), body IBM Plex Sans Thai 400/600, numbers and times JetBrains Mono or `font-variant-numeric: tabular-nums`.
 - Wordmark "OpenCom CU 2026 Photos" in Baloo 2 with a pink → lavender → sky gradient (`background-clip: text`), like the event logo.
-- 1px borders, 12px card corners, full-round chips and dock. Colour only for state and the one main action. **No background glow or aura.**
-- Glass for floating things only (header, dock, dialogs, filter sheet, toasts): panel colour at 72–78% + `backdrop-filter: blur(18–22px) saturate(150%)`; dialog backdrop dim 45% + `blur(9px)`.
+- 1px borders, 12px card corners, full-round chips and buttons. Colour only for state and the one main action. **No background glow or aura.**
+- Glass for floating things only (header, floating Filters button, dialogs, filter sheet, toasts): panel colour at 72–78% + `backdrop-filter: blur(18–22px) saturate(150%)`; dialog backdrop dim 45% + `blur(9px)`.
 
 ## Motion
 One easing for UI: `cubic-bezier(0.32, 0.72, 0, 1)`; leaving uses `ease-in`.
@@ -37,7 +37,7 @@ ui1 (component motion, CSS + small JS):
 - Closing dialog/menu/toast/action bar: opacity 0 + `blur(6px)`, 140ms ease-in (faster than opening). Run by JS before `close()` so Safari shows it.
 - Popup open: from scale 0.94 + `blur(12px)`, 360ms. Large popup on phones = bottom sheet (420ms) leaving a 3rem strip to tap. Side sheet from the right, 340ms.
 - `display`/`overlay` transitions need `transition-behavior: allow-discrete`.
-- Tabs: highlight glides 360ms; on phones (< 640px) a floating round dock whose pill slides with a small overshoot and squash (`scale 1.22 0.8 → 0.9 1.1 → 1`, 360ms). Dock hides while the keyboard is open.
+- Header: plain links; the gliding tab highlight and phone dock were removed with the one-page redesign (2026-12-14).
 
 motion (page entrances, GSAP):
 - No smooth scroll and no per-photo scroll entrance: the owner found both felt laggy (2026-12-14). Lenis was removed; the browser's own scroll is used.
@@ -53,12 +53,13 @@ motion (page entrances, GSAP):
 - Respond at once: skeleton tiles while loading, a spinner inside the pressed button.
 - Overview first, detail on tap: a photo tile opens a viewer dialog (big image, time, event, floor, author, Download original, "Not you? Request removal").
 - A tap outside any popup closes it. Touch targets ≥ 44px. 280px–2560px with no sideways scroll.
-- Bulk actions (admin, and "request removal" for several photos) appear as a bar above the dock only when something is ticked.
+- Bulk actions (admin, and "request removal" for several photos) appear as a floating bar only when something is ticked.
 - English only (owner, 2026-12-14). The Thai font stays loaded because photographer names may be Thai.
 
-## Pages
-- `/`: hero (wordmark, date "12 ธันวาคม 2026 · อาคารวิศวฯ 100 ปี", photo count) → **Find me** call to action (pink) → filter bar (time range on the day's timeline, floor chips 1/2/4/5, event chips, author chips) → photo grid (justified rows or masonry by aspect ratio, `_400` thumbs, lazy).
-- Timeline: a horizontal strip 09:00–16:30 with a photo-count histogram per 10 minutes; drag to select a range; the event slots from the schedule drawn as labelled bands.
-- `/find`: selfie upload / camera capture → results grid with similarity order; note "รูปเซลฟี่ไม่ถูกเก็บไว้ (your selfie is not stored)".
+## Pages (redesign 2026-12-14)
+- `/`: slim hero (wordmark, "12 December 2026 · Engineering 100th Anniversary Building", photo count), then two columns: main (zoomable timeline, active-filter chips + "Clear all", justified photo grid) and a **right sidebar** (>= 1024px) with the filters. Below 1024px the same panel opens as a bottom sheet from a floating "Filters" button.
+- Filters panel: **Find me** (selfie: choose / take; face picker for group photos; matches kept in memory only, never in the URL; "Request removal…" selects photos for a removal request), **Where** (tree: Floor > its activities, tri-state boxes with counts, "Other on floor N" and "Not tagged yet" nodes; leaves are ORed by the API, `place=`), **Photographer**.
+- Timeline: per-minute histogram 08:00–17:30, one lane per floor with event bands (same-time events share a band). Zoom with pinch, Ctrl + wheel, Safari gestures, two-finger touch, or the +/− buttons, anchored at the pointer; scroll sideways when zoomed. A plain vertical wheel always scrolls the page. Drag (mouse) or the handles (touch) pick a range; "Use this range" takes the visible window.
+- `/find` redirects to `/#face`. The header has "Find me" (and "Admin" when logged in); no phone dock.
 - Viewer dialog, removal request sheet.
 - `/admin/...`: same tokens, denser layout, ui1 tiles and bulk bar.

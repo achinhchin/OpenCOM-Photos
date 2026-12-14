@@ -121,7 +121,7 @@
   async function fetchPage(cursor) {
     const q = query();
     q.set("limit", String(PAGE));
-    if (face.ids) face.ids.slice(0, 200).forEach((id) => q.append("id", id));
+    if (face.ids) face.ids.forEach((id) => q.append("id", id)); // at most 100 (server findLimit <= id cap)
     if (cursor) q.set("cursor", cursor);
     if (state.ctrl) state.ctrl.abort();
     state.ctrl = new AbortController();
@@ -353,6 +353,7 @@
     tlRange.textContent = full ? "All day" : hhmm(a) + " – " + hhmm(b);
     tlReset.hidden = filter.from == null && filter.to == null;
     tlFit.hidden = zoom <= 1.01;
+    tlVis.hidden = zoom <= 1.01;
     for (const band of lanes.querySelectorAll(".tl-band")) band.classList.toggle("is-on", band.dataset.ev.split(" ").every((id) => filter.places.has(id)));
   }
 
@@ -371,6 +372,13 @@
   $("tl-in").addEventListener("click", () => setZoom(zoom * 1.5));
   $("tl-out").addEventListener("click", () => setZoom(zoom / 1.5));
   tlFit.addEventListener("click", () => setZoom(1));
+  // Touch: when zoomed the handles can be off screen, so offer the visible window.
+  const tlVis = $("tl-vis");
+  tlVis.addEventListener("click", () => {
+    const w = track.offsetWidth, l = scroller.scrollLeft, v = scroller.clientWidth;
+    const a = snap(T0 + (l / w) * SPAN), b = snap(T0 + ((l + v) / w) * SPAN);
+    commit(a, b);
+  });
   tlReset.addEventListener("click", () => { filter.from = filter.to = null; apply(); });
 
   // Zoom: Ctrl + wheel (also what a trackpad pinch sends) and Safari gestures.
@@ -686,6 +694,14 @@
     try { const r = await OCP.json("/api/photos?id=" + m[1]); if (r.photos.length) openViewer(0, r.photos[0]); } catch { /* not published */ }
   }
   addEventListener("hashchange", openFromHash);
+  // Header "Find me": works on every tap (the hash may already be #face).
+  for (const a of document.querySelectorAll('a[href="/#face"]')) a.addEventListener("click", (e) => {
+    e.preventDefault();
+    history.replaceState(history.state, "", location.pathname + location.search + "#face");
+    if (narrow.matches) { if (!sheet.open) sheet.showModal(); }
+    else { $("face").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    (faceIdle.hidden ? $("face-clear") : $("face-file").closest("label")).focus({ preventScroll: true });
+  });
 
   // ---------- start ----------
   function renderAll() { renderCount(); renderTree(); renderAuthors(); renderChips(); renderTimeline(); }
