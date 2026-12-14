@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -181,6 +182,29 @@ func TestAdminLoginRateLimit(t *testing.T) {
 		if w := do(h, "POST", "/admin/login", body, ct, withIP("192.0.2.9")); w.Code != http.StatusSeeOther {
 			t.Fatalf("good login %d: %d", i, w.Code)
 		}
+	}
+}
+
+func TestAdminLoginRateLimitParallel(t *testing.T) {
+	_, h := adminServer(t)
+	codes := make(chan int, 20)
+	var wg sync.WaitGroup
+	for i := 0; i < 20; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			body, ct := loginForm("admin", "wrong wrong wrong")
+			codes <- do(h, "POST", "/admin/login", body, ct, withIP("192.0.2.50")).Code
+		}()
+	}
+	wg.Wait()
+	close(codes)
+	n := map[int]int{}
+	for c := range codes {
+		n[c]++
+	}
+	if n[http.StatusUnauthorized] != 5 || n[http.StatusTooManyRequests] != 15 {
+		t.Fatalf("parallel tries: %v", n)
 	}
 }
 

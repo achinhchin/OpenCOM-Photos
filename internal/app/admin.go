@@ -96,15 +96,11 @@ func newFailCounter(max int, per time.Duration) *failCounter {
 	return &failCounter{max: max, per: per, hits: map[string]*window{}}
 }
 
-// Blocked reports whether key already has max failures in the window.
-func (f *failCounter) Blocked(key string) bool {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	w := f.hits[key]
-	return w != nil && time.Since(w.start) <= f.per && w.n >= f.max
-}
-
-func (f *failCounter) Fail(key string) {
+// Try counts an attempt for key and reports whether it is within the limit.
+// Check and count happen under one lock before the slow bcrypt, so parallel
+// requests cannot all slip past the check; a success calls Reset, so only
+// failures stay counted.
+func (f *failCounter) Try(key string) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	now := time.Now()
@@ -118,9 +114,13 @@ func (f *failCounter) Fail(key string) {
 	w := f.hits[key]
 	if w == nil || now.Sub(w.start) > f.per {
 		f.hits[key] = &window{start: now, n: 1}
-		return
+		return true
+	}
+	if w.n >= f.max {
+		return false
 	}
 	w.n++
+	return true
 }
 
 func (f *failCounter) Reset(key string) {
@@ -241,7 +241,7 @@ func (s *Server) adminLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ip := ClientIP(r)
-	if loginFails.Blocked(ip) {
+	if !loginFails.Try(ip) {
 		s.renderLogin(w, http.StatusTooManyRequests, loginView{Error: "ลองผิดหลายครั้งเกินไป รอ 15 นาที (too many tries, wait 15 minutes)"})
 		return
 	}
@@ -252,7 +252,6 @@ func (s *Server) adminLogin(w http.ResponseWriter, r *http.Request) {
 	userOK := subtle.ConstantTimeCompare(uh[:], wh[:]) == 1
 	pwOK := bcrypt.CompareHashAndPassword([]byte(s.Cfg.AdminHash), []byte(pw)) == nil
 	if !userOK || !pwOK {
-		loginFails.Fail(ip)
 		s.renderLogin(w, http.StatusUnauthorized, loginView{Error: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (wrong user or password)"})
 		return
 	}
