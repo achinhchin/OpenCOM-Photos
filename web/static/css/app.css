@@ -63,3 +63,4 @@ dialog { color: var(--ink); border: 1px solid var(--line); border-radius: 16px; 
 dialog::backdrop { background: rgb(4 8 20 / 0.45); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
 @media (prefers-reduced-transparency: reduce) { .top::before, dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); } }
 @media (max-width: 640px) { .brand-sub { display: none; } .nav a { padding: 0 0.6rem; } }
+[hidden] { display: none !important; }

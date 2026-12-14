@@ -639,7 +639,7 @@ func (s *Server) handleGallery(w http.ResponseWriter, r *http.Request) {
 	s.Render(w, "index.html", Page{
 		Nav:  "photos",
 		CSS:  []string{"gallery.css"},
-		JS:   []string{"gallery.js"},
+		JS:   []string{"removal.js", "gallery.js"},
 		Data: d,
 	})
 }
