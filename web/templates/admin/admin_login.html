@@ -6,6 +6,7 @@
     {{if .Data.NotConfigured}}
     <p class="flash bad" role="alert">ยังไม่ได้ตั้งค่าผู้ดูแล (admin not configured): set OCP_ADMIN_HASH.</p>
     {{else}}
+    {{if .Data.Changed}}<p class="flash" role="status">เปลี่ยนรหัสผ่านแล้ว เข้าสู่ระบบด้วยรหัสใหม่ (password changed; log in with the new one)</p>{{end}}
     {{if .Data.Error}}<p class="flash bad" role="alert">{{.Data.Error}}</p>{{end}}
     <label class="field">ชื่อผู้ใช้ <span class="en">User</span>
       <input name="user" autocomplete="username" required autofocus maxlength="200"></label>

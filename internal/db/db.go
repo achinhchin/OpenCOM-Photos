@@ -67,6 +67,10 @@ CREATE TABLE IF NOT EXISTS time_shifts (
 	camera  TEXT PRIMARY KEY,                  -- EXIF Make + Model (+ serial if present)
 	seconds INTEGER NOT NULL                   -- added to EXIF time to fix a wrong camera clock
 );
+CREATE TABLE IF NOT EXISTS settings (
+	key   TEXT PRIMARY KEY,                    -- e.g. 'admin_hash' (bcrypt; overrides OCP_ADMIN_HASH once set)
+	value TEXT NOT NULL
+);
 -- Changing a shift: UPDATE photos SET taken_at = exif_time + ? WHERE camera = ? AND exif_time IS NOT NULL
 `
 

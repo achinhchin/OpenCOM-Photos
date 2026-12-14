@@ -8,6 +8,7 @@
     <a href="/admin/authors"{{if eq .Section "authors"}} aria-current="page"{{end}}>ช่างภาพ <span class="en">Authors</span></a>
     <a href="/admin/clocks"{{if eq .Section "clocks"}} aria-current="page"{{end}}>นาฬิกากล้อง <span class="en">Clocks</span></a>
     <a href="/admin/removals"{{if eq .Section "removals"}} aria-current="page"{{end}}>คำขอลบ <span class="en">Removals</span></a>
+    <a href="/admin/password"{{if eq .Section "password"}} aria-current="page"{{end}}>รหัสผ่าน <span class="en">Password</span></a>
   </nav>
   <form method="post" action="/admin/logout" class="logout"><button class="btn btn-sm" type="submit">ออกจากระบบ <span class="en">Log out</span></button></form>
 </div>

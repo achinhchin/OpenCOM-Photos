@@ -63,6 +63,9 @@ func (s *Server) adminRoutes() []adminRoute {
 		{"GET /admin/clocks", s.adminClocksPage},
 		{"POST /admin/clocks/shift", s.adminClockShift},
 
+		{"GET /admin/password", s.adminPasswordPage},
+		{"POST /admin/password", s.adminPasswordChange},
+
 		{"GET /admin/removals", s.adminRemovalsPage},
 		{"POST /admin/removals/decide", s.adminRemovalDecide},
 	}
@@ -214,6 +217,7 @@ func (s *Server) requireAdmin(next http.Handler) http.Handler {
 type loginView struct {
 	Error         string
 	NotConfigured bool
+	Changed       bool // just changed the password (Part 10)
 }
 
 func (s *Server) renderLogin(w http.ResponseWriter, code int, v loginView) {
@@ -228,7 +232,7 @@ func (s *Server) adminLoginPage(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/admin/", http.StatusSeeOther)
 		return
 	}
-	s.renderLogin(w, http.StatusOK, loginView{NotConfigured: s.Cfg.AdminHash == ""})
+	s.renderLogin(w, http.StatusOK, loginView{NotConfigured: s.adminHash() == "", Changed: r.URL.Query().Get("changed") == "1"})
 }
 
 func (s *Server) adminLogin(w http.ResponseWriter, r *http.Request) {
@@ -236,7 +240,8 @@ func (s *Server) adminLogin(w http.ResponseWriter, r *http.Request) {
 		Fail(w, http.StatusForbidden, nil)
 		return
 	}
-	if s.Cfg.AdminHash == "" {
+	hash := s.adminHash()
+	if hash == "" {
 		s.renderLogin(w, http.StatusServiceUnavailable, loginView{NotConfigured: true})
 		return
 	}
@@ -250,7 +255,7 @@ func (s *Server) adminLogin(w http.ResponseWriter, r *http.Request) {
 	// Compare fixed-size digests so neither length nor content leaks; bcrypt always runs.
 	uh, wh := sha256.Sum256([]byte(user)), sha256.Sum256([]byte(s.Cfg.AdminUser))
 	userOK := subtle.ConstantTimeCompare(uh[:], wh[:]) == 1
-	pwOK := bcrypt.CompareHashAndPassword([]byte(s.Cfg.AdminHash), []byte(pw)) == nil
+	pwOK := bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) == nil
 	if !userOK || !pwOK {
 		s.renderLogin(w, http.StatusUnauthorized, loginView{Error: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (wrong user or password)"})
 		return

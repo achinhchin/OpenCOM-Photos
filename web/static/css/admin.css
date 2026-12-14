@@ -218,3 +218,9 @@ dialog[data-leaving]::backdrop { animation: adm-fade-out 180ms ease-in forwards;
 @keyframes adm-fade-out { to { opacity: 0; } }
 @keyframes spin { to { rotate: 360deg; } }
 @media (prefers-reduced-transparency: reduce) { .actionbar, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); } }
+
+/* Part 10: change password form */
+.pw-form { display: grid; gap: 0.9rem; max-width: 28rem; }
+.pw-form label { display: grid; gap: 0.35rem; font-weight: 600; }
+.pw-form input { min-height: 44px; }
+.pw-form .btn { justify-self: start; }
