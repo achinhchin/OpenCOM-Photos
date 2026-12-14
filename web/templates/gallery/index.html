@@ -1,1 +1,67 @@
-{{define "index.html"}}{{template "head" .}}<main><h1>OpenCom CU 2026 Photos</h1></main>{{template "foot" .}}{{end}}
+{{define "index.html"}}{{template "head" .}}{{$d := .Data}}
+<main class="gallery">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="hero-title" data-split><span class="wordmark">OpenCom CU 2026</span> <span class="hero-photos">Photos</span></h1>
+    <p class="hero-meta">12 ธันวาคม 2026 · อาคารวิศวฯ 100 ปี</p>
+    <p class="hero-count"><span class="num">{{$d.Total}}</span> รูปจากงาน</p>
+    <a class="btn btn-main hero-cta" href="/find">ค้นหารูปของฉัน (Find me)</a>
+  </section>
+
+  <section class="fbar" id="fbar" aria-label="ตัวกรอง">
+    <div class="fbar-row">
+      <button type="button" class="btn fbar-open" id="filter-open" aria-haspopup="dialog">ตัวกรอง<span class="fbar-n num" id="filter-n" hidden></span></button>
+      <p class="fbar-status" id="result-count" aria-live="polite"></p>
+      <button type="button" class="btn fbar-clear" id="filter-clear" hidden>ล้างตัวกรอง</button>
+    </div>
+    <div class="fpanel" id="fpanel">
+      <div class="tl" id="timeline" role="group" aria-label="ช่วงเวลา"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <dialog class="sheet" id="filter-sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title">ตัวกรอง</h2>
+      <button type="button" class="btn sheet-x" id="sheet-close" aria-label="ปิด">✕</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+    <div class="sheet-foot"><button type="button" class="btn btn-main" id="sheet-done">ดูรูป</button></div>
+  </dialog>
+
+  <section class="grid" id="grid" aria-label="รูปทั้งหมด" aria-busy="false">
+    {{range $d.Photos}}<a class="tile" href="/p/{{.ID}}/1600.jpg" data-id="{{.ID}}"><img src="/p/{{.ID}}/400.jpg" width="{{.W}}" height="{{.H}}" loading="lazy" decoding="async" alt="รูป{{if .Time}} เวลา {{.Time}}{{end}}{{if .EventName}} · {{.EventName}}{{end}}"></a>
+    {{end}}
+  </section>
+  <div class="empty" id="empty"{{if $d.Photos}} hidden{{end}}>
+    <p class="empty-title">ไม่พบรูปที่ตรงกับตัวกรอง</p>
+    <p class="empty-sub">ลองขยายช่วงเวลา หรือล้างตัวกรอง</p>
+  </div>
+  <div class="sentinel" id="sentinel" aria-hidden="true"></div>
+  {{if $d.NextURL}}<p class="more"><a class="btn" id="more" href="{{$d.NextURL}}">ดูรูปเพิ่มเติม</a></p>{{end}}
+
+  <dialog class="viewer" id="viewer" aria-label="ดูรูป">
+    <div class="viewer-body">
+      <figure class="viewer-stage" id="viewer-stage">
+        <img id="viewer-img" alt="" decoding="async">
+        <button type="button" class="viewer-nav viewer-prev" id="viewer-prev" aria-label="รูปก่อนหน้า">‹</button>
+        <button type="button" class="viewer-nav viewer-next" id="viewer-next" aria-label="รูปถัดไป">›</button>
+      </figure>
+      <aside class="viewer-info">
+        <dl class="viewer-meta">
+          <div><dt>เวลา</dt><dd id="viewer-time" class="num"></dd></div>
+          <div><dt>กิจกรรม</dt><dd id="viewer-event"></dd></div>
+          <div><dt>ชั้น</dt><dd id="viewer-floor"></dd></div>
+          <div><dt>ช่างภาพ</dt><dd id="viewer-author"></dd></div>
+        </dl>
+        <div class="viewer-actions">
+          <a class="btn btn-main" id="viewer-download" href="#" download>ดาวน์โหลดต้นฉบับ</a>
+          <button type="button" class="btn" id="viewer-remove" hidden>นี่คือฉัน? ขอให้ลบรูป</button>
+        </div>
+      </aside>
+      <button type="button" class="btn viewer-x" id="viewer-close" aria-label="ปิด">✕</button>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="gallery-data">{{$d.Boot}}</script>
+</main>
+{{template "foot" .}}{{end}}
