@@ -1,0 +1,72 @@
+{{define "admin_authors.html"}}{{template "head" .}}
+<main class="adm">
+{{template "admin_nav" .Data}}
+{{$authors := .Data.V.Authors}}
+<h1 class="adm-title">ช่างภาพ <span class="en">Authors</span></h1>
+<section class="card panel">
+  <form method="post" action="/admin/authors/new" class="inline-form">
+    <label class="field grow">เพิ่มช่างภาพ <span class="en">New author</span><input name="name" required maxlength="80" autocomplete="off"></label>
+    <button class="btn btn-main" type="submit">เพิ่ม <span class="en">Add</span></button>
+  </form>
+</section>
+
+<section class="card panel">
+  <table class="tbl">
+    <thead><tr><th>ชื่อ <span class="en">Name</span></th><th class="r">รูป <span class="en">Photos</span></th><th></th></tr></thead>
+    <tbody>
+    {{range $authors}}
+      <tr>
+        <td>
+          <form method="post" action="/admin/authors/rename" class="inline-form tight">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <input name="name" value="{{.Name}}" required maxlength="80" aria-label="ชื่อ (name)">
+            <button class="btn btn-sm" type="submit">เปลี่ยนชื่อ <span class="en">Rename</span></button>
+          </form>
+        </td>
+        <td class="r num" data-label="รูป (photos)"><a href="/admin/photos?author={{.ID}}">{{.Count}}</a></td>
+        <td class="r">
+          <form method="post" action="/admin/authors/delete" data-confirm="ลบช่างภาพ “{{.Name}}”? รูปจะไม่มีช่างภาพ (photos keep no author)">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button class="btn btn-sm btn-bad" type="submit">ลบ <span class="en">Delete</span></button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="3" class="mute">ยังไม่มีช่างภาพ <span class="en">No authors yet</span></td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<h2 class="adm-h2">กำหนดจาก EXIF Artist <span class="en">Assign by EXIF Artist</span></h2>
+<section class="card panel">
+  <table class="tbl">
+    <thead><tr><th>EXIF Artist</th><th class="r">รูป <span class="en">Photos</span></th><th class="r">ไม่มีช่างภาพ <span class="en">No author</span></th><th>กำหนดให้ <span class="en">Assign to</span></th></tr></thead>
+    <tbody>
+    {{range .Data.V.Artists}}
+      <tr>
+        <td class="wrap">{{.Artist}}</td>
+        <td class="r num" data-label="รูป (photos)">{{.Count}}</td>
+        <td class="r num" data-label="ไม่มีช่างภาพ (no author)">{{.Unassigned}}</td>
+        <td>
+          <form method="post" action="/admin/authors/assign" class="inline-form tight assign">
+            <input type="hidden" name="artist" value="{{.Artist}}">
+            <select name="author" aria-label="ช่างภาพ (author)">
+              <option value="new">+ ชื่อใหม่ (new name)</option>
+              {{range $authors}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+            </select>
+            <input name="new_name" value="{{.Artist}}" maxlength="80" aria-label="ชื่อใหม่ (new name)">
+            <label class="check small"><input type="checkbox" name="overwrite" value="1"> ทับของเดิม <span class="en">overwrite</span></label>
+            <button class="btn btn-sm" type="submit">กำหนด <span class="en">Assign</span></button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="4" class="mute">ไม่มีรูปที่มี EXIF Artist <span class="en">No photos with an EXIF Artist</span></td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+<dialog id="dlg-confirm" class="adm-dialog"><form method="dialog" class="dlg-body"><h2>ยืนยัน <span class="en">Confirm</span></h2><p id="confirm-text"></p><div class="row-actions end"><button class="btn" type="button" data-close>ยกเลิก <span class="en">Cancel</span></button><button class="btn btn-bad" value="ok">ยืนยัน <span class="en">Confirm</span></button></div></form></dialog>
+</main>
+{{template "foot" .}}{{end}}

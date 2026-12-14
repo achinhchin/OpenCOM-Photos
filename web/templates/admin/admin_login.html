@@ -1,0 +1,18 @@
+{{define "admin_login.html"}}{{template "head" .}}
+<main class="adm adm-login">
+  <form class="card login-card appear" method="post" action="/admin/login">
+    <h1>Admin</h1>
+    <p class="mute">เข้าสู่ระบบผู้ดูแล (admin login)</p>
+    {{if .Data.NotConfigured}}
+    <p class="flash bad" role="alert">ยังไม่ได้ตั้งค่าผู้ดูแล (admin not configured): set OCP_ADMIN_HASH.</p>
+    {{else}}
+    {{if .Data.Error}}<p class="flash bad" role="alert">{{.Data.Error}}</p>{{end}}
+    <label class="field">ชื่อผู้ใช้ <span class="en">User</span>
+      <input name="user" autocomplete="username" required autofocus maxlength="200"></label>
+    <label class="field">รหัสผ่าน <span class="en">Password</span>
+      <input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <button class="btn btn-main" type="submit">เข้าสู่ระบบ <span class="en">Log in</span></button>
+    {{end}}
+  </form>
+</main>
+{{template "foot" .}}{{end}}

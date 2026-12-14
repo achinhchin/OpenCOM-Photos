@@ -1,0 +1,15 @@
+{{/* Admin shared pieces. Page.Data is app.adminView: .Section, .Flash, .Bad, .V */}}
+{{define "admin_nav"}}
+<div class="adm-bar">
+  <nav class="subnav" aria-label="Admin">
+    <a href="/admin/"{{if eq .Section "dash"}} aria-current="page"{{end}}>ภาพรวม <span class="en">Overview</span></a>
+    <a href="/admin/upload"{{if eq .Section "upload"}} aria-current="page"{{end}}>อัปโหลด <span class="en">Upload</span></a>
+    <a href="/admin/photos"{{if eq .Section "photos"}} aria-current="page"{{end}}>รูปภาพ <span class="en">Photos</span></a>
+    <a href="/admin/authors"{{if eq .Section "authors"}} aria-current="page"{{end}}>ช่างภาพ <span class="en">Authors</span></a>
+    <a href="/admin/clocks"{{if eq .Section "clocks"}} aria-current="page"{{end}}>นาฬิกากล้อง <span class="en">Clocks</span></a>
+    <a href="/admin/removals"{{if eq .Section "removals"}} aria-current="page"{{end}}>คำขอลบ <span class="en">Removals</span></a>
+  </nav>
+  <form method="post" action="/admin/logout" class="logout"><button class="btn btn-sm" type="submit">ออกจากระบบ <span class="en">Log out</span></button></form>
+</div>
+{{if .Flash}}<p class="flash appear{{if .Bad}} bad{{end}}" role="status">{{.Flash}}</p>{{end}}
+{{end}}

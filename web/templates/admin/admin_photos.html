@@ -1,0 +1,61 @@
+{{define "admin_photos.html"}}{{template "head" .}}
+<main class="adm adm-photos">
+{{template "admin_nav" .Data}}
+<script type="application/json" id="admin-meta">{{.Data.V}}</script>
+<div class="ph-head">
+  <h1 class="adm-title">รูปภาพ <span class="en">Photos</span></h1>
+  <span class="mute num" id="ph-count"></span>
+</div>
+<form class="filters card" id="filters">
+  <label>สถานะ <span class="en">Status</span>
+    <select name="status"><option value="">ทั้งหมด (all)</option><option value="published">เผยแพร่ (published)</option><option value="hidden">ซ่อน (hidden)</option><option value="removed">นำออก (removed)</option></select></label>
+  <label>กิจกรรม <span class="en">Event</span><select name="event"><option value="">ทั้งหมด (all)</option><option value="none">ยังไม่ระบุ (untagged)</option></select></label>
+  <label>ชั้น <span class="en">Floor</span><select name="floor"><option value="">ทั้งหมด (all)</option><option value="0">ไม่ทราบ (unknown)</option></select></label>
+  <label>ช่างภาพ <span class="en">Author</span><select name="author"><option value="">ทั้งหมด (all)</option><option value="none">ไม่มี (none)</option></select></label>
+  <label>กล้อง <span class="en">Camera</span><select name="camera"><option value="">ทั้งหมด (all)</option></select></label>
+  <label>ตั้งแต่ <span class="en">From</span><input type="time" name="from"></label>
+  <label>ถึง <span class="en">To</span><input type="time" name="to"></label>
+  <label class="check"><input type="checkbox" name="untagged" value="1"> ยังไม่ระบุกิจกรรม <span class="en">untagged only</span></label>
+</form>
+<div class="ph-tools">
+  <button class="btn btn-sm" type="button" id="sel-page">เลือกทั้งหน้า <span class="en">Select all loaded</span></button>
+  <span class="mute small">คลิกเพื่อเลือก, Shift+คลิกเพื่อเลือกเป็นช่วง <span class="en">(click to tick, shift-click for a range)</span></span>
+</div>
+<ul class="grid" id="grid" aria-live="polite"></ul>
+<p class="mute empty" id="empty" hidden>ไม่พบรูป <span class="en">No photos</span></p>
+<div class="more"><button class="btn" type="button" id="more" hidden>โหลดเพิ่ม <span class="en">Load more</span></button></div>
+
+<div class="actionbar" id="bulkbar" hidden role="region" aria-label="Bulk actions">
+  <span class="bb-count"><b class="num" id="bb-n">0</b> เลือก</span>
+  <button class="btn btn-sm" type="button" data-act="event">กิจกรรม <span class="en">Event</span></button>
+  <button class="btn btn-sm" type="button" data-act="floor">ชั้น <span class="en">Floor</span></button>
+  <button class="btn btn-sm" type="button" data-act="author">ช่างภาพ <span class="en">Author</span></button>
+  <button class="btn btn-sm" type="button" data-act="hide">ซ่อน <span class="en">Hide</span></button>
+  <button class="btn btn-sm" type="button" data-act="publish">เผยแพร่ <span class="en">Publish</span></button>
+  <button class="btn btn-sm" type="button" data-act="requeue">ทำดัชนีใหม่ <span class="en">Re-index</span></button>
+  <button class="btn btn-sm btn-bad" type="button" data-act="delete">ลบ <span class="en">Delete</span></button>
+  <button class="btn btn-sm btn-ghost" type="button" id="bb-clear" aria-label="ล้างการเลือก (clear)">✕</button>
+</div>
+
+<dialog id="dlg-bulk" class="adm-dialog">
+  <form method="dialog" class="dlg-body" id="bulk-form">
+    <h2 id="bulk-title"></h2>
+    <p class="mute" id="bulk-note"></p>
+    <div id="bulk-fields" class="dlg-fields"></div>
+    <div class="row-actions end">
+      <button class="btn" type="button" data-close>ยกเลิก <span class="en">Cancel</span></button>
+      <button class="btn btn-main" type="submit" value="ok" id="bulk-ok">ตกลง <span class="en">Apply</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-view" class="adm-dialog view">
+  <div class="view-body">
+    <img id="view-img" alt="">
+    <div class="view-meta" id="view-meta"></div>
+    <div class="row-actions end"><button class="btn" type="button" data-close>ปิด <span class="en">Close</span></button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+</main>
+{{template "foot" .}}{{end}}
