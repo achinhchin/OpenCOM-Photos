@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -18,6 +19,10 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 { // no flags: configuration comes from the environment (.env via run-server.sh)
+		fmt.Fprintln(os.Stderr, "usage: opencom-photos (no arguments; set OCP_* environment variables, see .env.example)")
+		os.Exit(2)
+	}
 	cfg := app.LoadConfig()
 	for _, d := range []string{"", "photos", "thumbs"} {
 		if err := os.MkdirAll(filepath.Join(cfg.DataDir, d), 0o700); err != nil {
