@@ -41,7 +41,7 @@ type EmbedResult struct {
 var ErrWorkerDown = errors.New("face worker unavailable")
 
 type FaceClient struct {
-	mu   sync.Mutex // one request at a time (see protocol)
+	sem  chan struct{} // one request at a time (see protocol); a channel so waiting honours ctx
 	http *http.Client
 }
 
@@ -52,7 +52,7 @@ func NewFaceClient(sock string) *FaceClient {
 			return d.DialContext(ctx, "unix", sock)
 		},
 	}
-	return &FaceClient{http: &http.Client{Transport: tr, Timeout: 2 * time.Minute}}
+	return &FaceClient{sem: make(chan struct{}, 1), http: &http.Client{Transport: tr, Timeout: 2 * time.Minute}}
 }
 
 // Healthy reports whether the worker answers /health.
@@ -67,8 +67,12 @@ func (c *FaceClient) Healthy() bool {
 
 // Embed sends one JPEG and returns the faces found. maxSide 0 = worker default.
 func (c *FaceClient) Embed(ctx context.Context, jpeg []byte, maxSide int) (*EmbedResult, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	select {
+	case c.sem <- struct{}{}:
+		defer func() { <-c.sem }()
+	case <-ctx.Done():
+		return nil, fmt.Errorf("%w: %v", ErrWorkerDown, ctx.Err())
+	}
 	url := "http://worker/embed"
 	if maxSide > 0 {
 		url += "?max_side=" + strconv.Itoa(maxSide)
