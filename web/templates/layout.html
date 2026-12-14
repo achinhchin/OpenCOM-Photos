@@ -1,16 +1,36 @@
+{{/* Shared layout. Pages: {{define "x.html"}}{{template "head" .}} ... {{template "foot" .}}{{end}} with .=app.Page */}}
 {{define "head"}}<!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1838">
 <title>{{if .Title}}{{.Title}} · {{end}}OpenCom CU 2026 Photos</title>
+<link rel="preload" href="/static/fonts/Baloo2-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/fonts.css">
 <link rel="stylesheet" href="/static/css/app.css">
+{{range .CSS}}<link rel="stylesheet" href="/static/css/{{.}}">
+{{end}}<script src="/static/js/nojs.js"></script>
 </head>
-<body>
+<body{{if .Nav}} data-nav="{{.Nav}}"{{end}}>
+<header id="top" class="top">
+  <a class="brand" href="/"><span class="wordmark">OpenCom CU 2026</span> <span class="brand-sub">Photos</span></a>
+  <nav class="nav" aria-label="หลัก">
+    <a href="/"{{if eq .Nav "photos"}} aria-current="page"{{end}}>ภาพทั้งหมด</a>
+    <a href="/find"{{if eq .Nav "find"}} aria-current="page"{{end}}>ค้นหาด้วยใบหน้า</a>
+    {{if .Admin}}<a href="/admin/"{{if eq .Nav "admin"}} aria-current="page"{{end}}>Admin</a>{{end}}
+  </nav>
+</header>
 {{end}}
 
 {{define "foot"}}
+<footer class="foot"><p>OpenCom CU 2026 · งานเปิดบ้านวิศวะคอม จุฬาฯ · 12 ธันวาคม 2026</p></footer>
+<script src="/static/vendor/gsap.min.js" defer></script>
+<script src="/static/vendor/ScrollTrigger.min.js" defer></script>
+<script src="/static/vendor/lenis.min.js" defer></script>
 <script src="/static/js/app.js" defer></script>
-</body>
+{{range .JS}}<script src="/static/js/{{.}}" defer></script>
+{{end}}</body>
 </html>
 {{end}}
