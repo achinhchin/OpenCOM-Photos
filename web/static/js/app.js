@@ -87,7 +87,8 @@ window.OCP = {
     if (window.Lenis) {
       // Anything inside a <dialog> scrolls natively (a stopped Lenis would cancel
       // wheel events there). Motion stays on with reduced motion (owner's choice).
-      const lenis = new window.Lenis({ duration: 1.1, respectReducedMotion: false, prevent: (node) => node.nodeName === "DIALOG" });
+      // lerp 0.14 instead of duration 1.1 s: smooth but keeps up with the wheel (owner: too slow).
+      const lenis = new window.Lenis({ lerp: 0.14, respectReducedMotion: false, prevent: (node) => node.nodeName === "DIALOG" });
       lenis.on("scroll", ST.update);
       g.ticker.add((t) => lenis.raf(t * 1000));
       g.ticker.lagSmoothing(0);
